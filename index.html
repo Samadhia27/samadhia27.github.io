@@ -211,6 +211,13 @@
   .fseg div.on.p{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
   .fseg div.on.s{background:#DBEAFE;border-color:#3B82F6;color:#1E40AF}
   .fseg div.on.d{background:#DCFCE7;border-color:#22C55E;color:#166534}
+  .tl{display:flex;gap:12px;align-items:center;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}
+  .tl:first-child{border-top:0}
+  .tl .tbi i{border-color:#fff}
+  .tl .tbi img,.tl .tbi .ini{border-color:#E2E8F0}
+  .tl .nm{font-weight:700;font-size:14px}
+  .tl .sb{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
+  .tl .ub{margin-left:auto;background:#DC2626;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:2px 7px}
   .fspv{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
   .dlk{display:inline-block;margin:6px 6px 0 0;font-size:11px;font-weight:700;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:4px 8px;text-decoration:none}
   .fl{margin-top:6px}
@@ -224,7 +231,6 @@
 <header>
   <div class="top">
     <div class="brand"><img src="logo.png" alt="SBI"><div><h1>SAMADHIA ZONE</h1><div class="sub">PT. SAMADHIA BANGUN INDONESIA – Construction Division</div></div></div>
-    <div class="team" id="team"></div>
     <div style="display:flex;gap:8px;align-items:center"><button class="btn-refresh" onclick="muat()">⟳</button><img class="me" id="meAv" alt="" onclick="bukaProfil()" style="display:none"></div>
   </div>
   <div class="upd" id="upd">Memuat data...</div>
@@ -239,6 +245,7 @@
   <div class="tabs">
     <div class="tab on" data-tab="laporan" id="tabLap" onclick="pilihTab('laporan')">Laporan</div>
     <div class="tab" data-tab="pekerjaan" id="tabPek" onclick="pilihTab('pekerjaan')">Pekerjaan</div>
+    <div class="tab" data-tab="tim" id="tabTim" onclick="pilihTab('tim')">💬 Chat</div>
     <div class="tab" data-tab="catatan" onclick="pilihTab('catatan')">Catatan</div>
   </div>
   <div id="isi"><div class="loading">Memuat data...</div></div>
@@ -519,7 +526,7 @@ function pilihTab(t){TAB=t;document.querySelectorAll('.tab').forEach(function(e)
 function render(){
   if(!DATA)return;
   var el=document.getElementById('isi');
-  if(TAB==='laporan')el.innerHTML=KAT==='GA'?htmlGA():(KAT==='FIN'?htmlFinance():htmlLaporan()); else if(TAB==='pekerjaan')el.innerHTML=htmlPekerjaan(); else el.innerHTML=htmlCatatan();
+  if(TAB==='laporan')el.innerHTML=KAT==='GA'?htmlGA():(KAT==='FIN'?htmlFinance():htmlLaporan()); else if(TAB==='pekerjaan')el.innerHTML=htmlPekerjaan(); else if(TAB==='tim')el.innerHTML=htmlTim(); else el.innerHTML=htmlCatatan();
 }
 function chips(list,aktif,fn){return '<div class="chips">'+list.map(function(c){return '<div class="chip'+(c[0]===aktif?' on':'')+'" onclick="'+fn+'(\''+c[0]+'\')">'+c[1]+'</div>';}).join('')+'</div>';}
 function setFL(v){FILTER_L=v;render();}
@@ -754,7 +761,7 @@ function htmlCatatan(){
   return '<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
     '<div class="card note"><h3>📲 Pasang aplikasi</h3><p><b>Android (Chrome):</b> tombol <i>Install</i> atau menu ⋮ → <i>Instal aplikasi</i>.</p><p><b>iPhone (Safari):</b> Bagikan → <i>Add to Home Screen</i>.</p></div>'+
     '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5. Ketik <b>@nama</b> di komentar untuk menyebut SPV.</p></div>'+
-    '<div class="card note"><h3>💬 Chat tim</h3><p>Foto anggota tim ada di bagian atas. Titik <b style="color:#16A34A">hijau</b> = sedang online. Ketuk foto untuk chat pribadi: kirim teks, foto, video, dan stiker.</p></div>'+
+    '<div class="card note"><h3>💬 Chat tim</h3><p>Buka tab <b>💬 Chat</b> untuk melihat anggota tim. Titik <b style="color:#16A34A">hijau</b> = sedang online. Ketuk nama untuk chat pribadi: kirim teks, foto, video, dan stiker.</p></div>'+
     '<div class="card note"><h3>🧾 Finance</h3><p>Pilih <b>FINANCE</b> untuk melihat project per SPPG & tanggal, ubah status (Persiapan / Sedang dikerjakan / Selesai), dan upload foto nota belanja (maks. 20 sekali kirim). Tim finance bisa download nota per foto (tombol ⬇️ Nota) atau satu folder.</p></div>'+
     '<div class="card note"><h3>🏷️ Arti status</h3>'+
       ['BARU|Laporan baru, belum ditangani','PERLU CEK|Perlu dicek ke lokasi','TERJADWAL|Sudah ada jadwal eksekusi','ON PROGRESS|Sedang dikerjakan','DIPERIKSA PM|Progres sudah diupload SPV, menunggu PM','SELESAI|Selesai 100% (diputuskan PM)'].map(function(s){var p2=s.split('|');return '<p style="margin-top:6px">'+badge(p2[0])+' '+p2[1]+'</p>';}).join('')+'</div>'+
@@ -889,15 +896,30 @@ function isOnline(o){return o.on&&NOWS-o.on<100000;}
 function percakapan(k){var s=namaSaya();return CHAT.filter(function(x){var a=String(x.namaDari||'').toLowerCase(),b=String(x.namaKe||'').toLowerCase();return (a===k&&b===s)||(a===s&&b===k);});}
 function belumDibaca(k){return CHAT.filter(function(x){return String(x.namaDari||'').toLowerCase()===k&&String(x.namaKe||'').toLowerCase()===namaSaya()&&x.id>(BACA[k]||0);}).length;}
 function fotoBulat(o){return o.foto?'<img src="'+thumb(o.foto,200)+'" alt="">':'<div class="ini">'+esc(String(o.nama||'?').charAt(0).toUpperCase())+'</div>';}
-function renderTim(){
-  var el=document.getElementById('team'); if(!el)return;
-  if(!DATA||!PROFIL){el.innerHTML='';return;}
+function infoTim(){
   var t=timOrang();
-  t.forEach(function(o){o.k=o.nama.toLowerCase();o.ol=isOnline(o)?1:0;o.un=belumDibaca(o.k);o.last=percakapan(o.k).reduce(function(a,x){return Math.max(a,x.id);},0);});
+  t.forEach(function(o){o.k=o.nama.toLowerCase();o.ol=isOnline(o)?1:0;o.un=belumDibaca(o.k);var c=percakapan(o.k);o.lastM=c[c.length-1];o.last=o.lastM?o.lastM.id:0;});
   t.sort(function(a,b){return (b.un>0)-(a.un>0)||b.ol-a.ol||b.last-a.last||a.nama.localeCompare(b.nama);});
-  el.innerHTML=t.map(function(o){
-    return '<div class="tb" data-n="'+esc(o.nama)+'" onclick="bukaChat(this.getAttribute(\'data-n\'))" title="'+esc(o.nama+(o.jabatan?' · '+o.jabatan:'')+(o.ol?' · online':''))+'"><div class="tbi">'+fotoBulat(o)+'<i class="'+(o.ol?'on':'')+'"></i>'+(o.un?'<b>'+o.un+'</b>':'')+'</div><span>'+esc(o.nama.split(' ')[0])+'</span></div>';
-  }).join('');
+  return t;
+}
+function renderTim(){
+  var tab=document.getElementById('tabTim'); if(!tab)return;
+  if(!DATA||!PROFIL){tab.textContent='💬 Chat';return;}
+  var t=infoTim(), un=t.reduce(function(a,o){return a+o.un;},0);
+  tab.textContent='💬 Chat'+(un?' ('+un+')':'');
+  if(TAB==='tim'&&!CHAT_DENGAN)document.getElementById('isi').innerHTML=htmlTim();
+}
+function ringkasPesan(m){if(!m)return '';var s=String(m.namaDari||'').toLowerCase()===namaSaya()?'Anda: ':'';return s+(m.tipe==='foto'?'📷 Foto':m.tipe==='video'?'🎬 Video':m.tipe==='stiker'?'Stiker '+m.isi:m.isi);}
+function htmlTim(){
+  if(!PROFIL)return '<div class="empty">Daftarkan profil Anda dulu untuk memakai chat.</div>';
+  var t=infoTim();
+  if(!t.length)return '<div class="empty">Belum ada anggota tim lain yang terdaftar.<br>Setelah tim mendaftar di aplikasi, mereka muncul di sini untuk chat pribadi.</div>';
+  var on=t.filter(function(o){return o.ol;}).length;
+  return '<div class="det" style="margin-bottom:8px">'+on+' dari '+t.length+' anggota tim sedang online. Ketuk nama untuk chat pribadi.</div><div class="group">'+t.map(function(o){
+    return '<div class="tl" data-n="'+esc(o.nama)+'" onclick="bukaChat(this.getAttribute(\'data-n\'))"><div class="tbi">'+fotoBulat(o)+'<i class="'+(o.ol?'on':'')+'"></i></div>'+
+      '<div style="min-width:0"><div class="nm">'+esc(o.nama)+(o.jabatan?' <span class="jab">'+esc(o.jabatan)+'</span>':'')+'</div><div class="sb">'+(o.lastM?esc(ringkasPesan(o.lastM)):(o.ol?'🟢 Online':'Offline'))+'</div></div>'+
+      (o.un?'<span class="ub">'+o.un+'</span>':'')+'</div>';
+  }).join('')+'</div>';
 }
 function bukaChat(nama){
   var o=timOrang().filter(function(x){return x.nama.toLowerCase()===String(nama||'').toLowerCase();})[0];
