@@ -231,7 +231,7 @@
 <header>
   <div class="top">
     <div class="brand"><img src="logo.png" alt="SBI"><div><h1>SAMADHIA ZONE</h1><div class="sub">PT. SAMADHIA BANGUN INDONESIA – Construction Division</div></div></div>
-    <div style="display:flex;gap:8px;align-items:center"><button class="btn-refresh" onclick="muat()">⟳</button><img class="me" id="meAv" alt="" onclick="bukaProfil()" style="display:none"></div>
+    <div style="display:flex;gap:8px;align-items:center"><button class="btn-refresh" onclick="muat()">⟳</button></div>
   </div>
   <div class="upd" id="upd">Memuat data...</div>
 </header>
@@ -758,7 +758,7 @@ function htmlPekerjaan(){
 }
 function htmlCatatan(){
   var p=DATA.pengumuman||[];
-  return '<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
+  return (PROFIL?'<div class="card note"><h3>👤 Profil Saya</h3><div class="kh">'+(PROFIL.foto?'<img class="av" style="width:48px;height:48px" src="'+thumb(PROFIL.foto,200)+'" alt="">':'')+'<div><b>'+esc(PROFIL.nama)+'</b> <span class="jab">'+esc(PROFIL.jabatan||'')+'</span></div></div><button class="btn gray" style="margin-top:10px" onclick="bukaProfil()">✏️ Ubah Profil (nama, jabatan, foto)</button></div>':'')+'<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
     '<div class="card note"><h3>📲 Pasang aplikasi</h3><p><b>Android (Chrome):</b> tombol <i>Install</i> atau menu ⋮ → <i>Instal aplikasi</i>.</p><p><b>iPhone (Safari):</b> Bagikan → <i>Add to Home Screen</i>.</p></div>'+
     '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5. Ketik <b>@nama</b> di komentar untuk menyebut SPV.</p></div>'+
     '<div class="card note"><h3>💬 Chat tim</h3><p>Buka tab <b>💬 Chat</b> untuk melihat anggota tim. Titik <b style="color:#16A34A">hijau</b> = sedang online. Ketuk nama untuk chat pribadi: kirim teks, foto, video, dan stiker.</p></div>'+
@@ -872,7 +872,7 @@ async function kirimProfil(){
     renderMe(); if(DATA)tampil(); muat(); pingSegera();
   }catch(e){msg.textContent='Gagal: '+e;btn.disabled=false;}
 }
-function renderMe(){var m=document.getElementById('meAv');if(PROFIL&&PROFIL.foto){m.src=thumb(PROFIL.foto,200);m.style.display='';}else m.style.display='none';}
+function renderMe(){var m=document.getElementById('meAv');if(!m)return;if(PROFIL&&PROFIL.foto){m.src=thumb(PROFIL.foto,200);m.style.display='';}else m.style.display='none';}
 
 /* ---------- Tim online & chat personal ---------- */
 var ONLINE={}, NOWS=0, CHAT=[], BACA={}, CHAT_SEJAK=Number(ls('sbi_chat_sejak')||0), CHAT_DENGAN=null, KIRIM_PENDING=[], PING_T=null, PING_JALAN=false, PING_AWAL=false;
