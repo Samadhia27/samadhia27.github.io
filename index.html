@@ -196,7 +196,7 @@
 
 <!-- Hasil General Affair (SPV) -->
 <div class="modal" id="mGA" onclick="if(event.target===this)tutup('mGA')"><div class="sheet">
-  <h3>📷 Lapor Hasil – General Affair</h3><div class="det" id="gaJudul"></div>
+  <h3>📷 Dokumentasi Kegiatan – General Affair</h3><div class="det" id="gaJudul"></div>
   <label>Nama SPV</label><input type="text" id="gaNama">
   <label>Catatan hasil pekerjaan</label><textarea id="gaCatatan" placeholder="Contoh: dokumen sudah diserahkan ke kantor kelurahan, tanda terima terlampir"></textarea>
   <label>Foto dokumentasi (bisa pilih beberapa, maks. 6)</label><input type="file" id="gaFoto" accept="image/*" multiple onchange="prevGA(this)"><div class="prevs" id="gaPrev"></div>
@@ -473,7 +473,7 @@ function htmlGA(){
       (kosong(x.instruksi)?'':'<div class="det"><b>Instruksi PM:</b> '+esc(x.instruksi)+'</div>')+
       (md.length?'<div class="doc-box"><div class="doc-t">📄 Foto / SS dokumen ('+md.length+') – ketuk untuk melihat</div>'+galeri(md)+'</div>':'')+
       ((mh.length||!kosong(x.catatan))?'<div class="ok-box"><div class="ok-t">'+(selesai?'✅ Hasil pekerjaan':'📷 Hasil dari SPV')+'</div>'+(kosong(x.catatan)?'':'<div class="det"><b>Catatan:</b> '+esc(x.catatan)+'</div>')+galeri(mh)+'</div>':'')+
-      (!selesai?'<button class="btn-up" onclick="bukaGA('+x.row+')">📷 Lapor Hasil (SPV)</button>':'')+
+      (!selesai?'<button class="btn-up" onclick="bukaGA('+x.row+')">📷 Dokumentasi Kegiatan</button>':'')+
       (isPM()?'<button class="btn-fm" onclick="bukaDokGA('+x.row+')">➕ Kirim Foto/SS Dokumen (PM)</button>':'')+
       barAksi(x)+
     '</div>';
@@ -552,7 +552,7 @@ function bukaDetail(key,refresh,fokus){
     '<div class="kin"><input type="text" id="komIn" placeholder="Tulis komentar... ketik @ untuk menyebut SPV" oninput="cekMention(this)" onkeydown="if(event.key===\'Enter\')kirimKomentar()"><button onclick="kirimKomentar()">Kirim</button></div><div class="sug" id="sug"></div>'+
     '<div class="hint">Ketik <b>@</b> lalu pilih nama untuk menyebut SPV. Semua pengguna aplikasi menerima notifikasinya.</div></div>';
   if(it.jenis==='ga'){
-    if(!selesai)h+='<button class="btn-up" onclick="bukaGA('+it.row+')">📷 Lapor Hasil (SPV)</button>';
+    if(!selesai)h+='<button class="btn-up" onclick="bukaGA('+it.row+')">📷 Dokumentasi Kegiatan</button>';
     if(isPM())h+='<button class="btn-fm" onclick="bukaDokGA('+it.row+')">➕ Kirim Foto/SS Dokumen (PM)</button>';
   }
   if(it.jenis==='lap'){
