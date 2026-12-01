@@ -218,6 +218,18 @@
   .tl .nm{font-weight:700;font-size:14px}
   .tl .sb{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
   .tl .ub{margin-left:auto;background:#DC2626;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:2px 7px}
+  .nd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:middle}
+  .nd.red{background:#EF4444;animation:pr 1.3s infinite}
+  .nd.green{background:#22C55E;box-shadow:0 0 6px 1px #22C55E}
+  @keyframes pr{0%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+  .tab.glow{background:#FEF2F2;color:#B91C1C;font-weight:800}
+  .fab{position:fixed;right:16px;bottom:18px;z-index:15;width:58px;height:58px;border-radius:50%;border:0;background:#1D3A8A;color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.3);display:none;cursor:pointer}
+  .fab.on{display:block}
+  .fab.red{background:#DC2626;animation:pr 1.3s infinite}
+  .fab b{position:absolute;top:-4px;right:-4px;background:#fff;color:#DC2626;border:2px solid #DC2626;font-size:12px;border-radius:12px;min-width:22px;padding:1px 5px;display:none}
+  .fab.red b{display:block}
+  .fab i{position:absolute;right:3px;bottom:3px;width:14px;height:14px;border-radius:50%;background:#22C55E;border:2px solid #fff;box-shadow:0 0 6px #22C55E;display:none}
+  .fab.green i{display:block}
   .fspv{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
   .dlk{display:inline-block;margin:6px 6px 0 0;font-size:11px;font-weight:700;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:4px 8px;text-decoration:none}
   .fl{margin-top:6px}
@@ -324,7 +336,8 @@
     <button class="ch-send" onclick="kirimTeks()">➤</button>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" onclick="if(TOAST_CHAT){bukaChat(TOAST_CHAT);this.classList.remove('on');}"></div>
+<button class="fab" id="fab" onclick="keChat()" title="Chat tim">💬<b id="fabN"></b><i></i></button>
 
 <!-- Pendaftaran / profil pengguna -->
 <div class="gate" id="gate">
@@ -522,7 +535,7 @@ function renderBulan(){
   s.value=FILTER_B;
 }
 function setFB(v){FILTER_B=v;ls('sbi_bulan',v);tampil();}
-function pilihTab(t){TAB=t;document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.getAttribute('data-tab')===t);});render();window.scrollTo(0,0);}
+function pilihTab(t){TAB=t;setTimeout(renderTim,0);document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.getAttribute('data-tab')===t);});render();window.scrollTo(0,0);}
 function render(){
   if(!DATA)return;
   var el=document.getElementById('isi');
@@ -880,7 +893,8 @@ try{CHAT=JSON.parse(ls('sbi_chat')||'[]');}catch(e){CHAT=[];}
 try{BACA=JSON.parse(ls('sbi_baca')||'{}');}catch(e){BACA={};}
 var STIKER=['👍','🙏','🔥','💪','✅','😂','😍','👌','🚧','🛠️','📸','⏰','SIAP!','OTW 🚗','BERES ✅','MANTAP 👍','TERIMA KASIH 🙏','SEMANGAT 💪','URGENT 🚨','ON PROGRESS 🚧','SIAP CEK 🔍','OK BOS 👌','MOHON DICEK 📋','SUDAH SAMPAI 📍'];
 var WARNA_STK=['linear-gradient(135deg,#F59E0B,#DC2626)','linear-gradient(135deg,#22C55E,#15803D)','linear-gradient(135deg,#3B82F6,#1D3A8A)','linear-gradient(135deg,#A855F7,#DB2777)','linear-gradient(135deg,#0EA5E9,#14B8A6)'];
-function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(function(){e.classList.remove('on');},3500);}
+var TOAST_CHAT=null;
+function toast(t){TOAST_CHAT=null;var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(function(){e.classList.remove('on');},3500);}
 function namaSaya(){return PROFIL?PROFIL.nama.toLowerCase():'';}
 function timOrang(){
   var m={};
@@ -905,17 +919,23 @@ function infoTim(){
 function renderTim(){
   var tab=document.getElementById('tabTim'); if(!tab)return;
   if(!DATA||!PROFIL){tab.textContent='💬 Chat';return;}
-  var t=infoTim(), un=t.reduce(function(a,o){return a+o.un;},0);
-  tab.textContent='💬 Chat'+(un?' ('+un+')':'');
+  var t=infoTim(), un=t.reduce(function(a,o){return a+o.un;},0), on=t.some(function(o){return o.ol;});
+  tab.innerHTML='💬 Chat'+(un?' ('+un+')<i class="nd red"></i>':(on?'<i class="nd green"></i>':''));
+  tab.classList.toggle('glow',un>0&&TAB!=='tim');
+  var fab=document.getElementById('fab');
+  if(fab){fab.classList.toggle('on',t.length>0);fab.classList.toggle('red',un>0);fab.classList.toggle('green',!un&&on);document.getElementById('fabN').textContent=un>99?'99+':un;
+    fab.title=un?un+' pesan belum dibaca':(on?'Ada anggota tim online':'Chat tim');}
+  try{if('setAppBadge' in navigator){if(un)navigator.setAppBadge(un);else navigator.clearAppBadge();}}catch(e){}
   if(TAB==='tim'&&!CHAT_DENGAN)document.getElementById('isi').innerHTML=htmlTim();
 }
+function keChat(){pilihTab('tim');var t=document.querySelector('.tabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});var a=infoTim().filter(function(o){return o.un;});if(a.length===1)bukaChat(a[0].nama);}
 function ringkasPesan(m){if(!m)return '';var s=String(m.namaDari||'').toLowerCase()===namaSaya()?'Anda: ':'';return s+(m.tipe==='foto'?'📷 Foto':m.tipe==='video'?'🎬 Video':m.tipe==='stiker'?'Stiker '+m.isi:m.isi);}
 function htmlTim(){
   if(!PROFIL)return '<div class="empty">Daftarkan profil Anda dulu untuk memakai chat.</div>';
   var t=infoTim();
   if(!t.length)return '<div class="empty">Belum ada anggota tim lain yang terdaftar.<br>Setelah tim mendaftar di aplikasi, mereka muncul di sini untuk chat pribadi.</div>';
   var on=t.filter(function(o){return o.ol;}).length;
-  return '<div class="det" style="margin-bottom:8px">'+on+' dari '+t.length+' anggota tim sedang online. Ketuk nama untuk chat pribadi.</div><div class="group">'+t.map(function(o){
+  return '<div class="det" style="margin-bottom:8px">'+on+' dari '+t.length+' anggota tim sedang online. Ketuk nama untuk chat pribadi. 🔒 Chat pribadi hanya bisa dibaca oleh pengirim dan penerima.</div><div class="group">'+t.map(function(o){
     return '<div class="tl" data-n="'+esc(o.nama)+'" onclick="bukaChat(this.getAttribute(\'data-n\'))"><div class="tbi">'+fotoBulat(o)+'<i class="'+(o.ol?'on':'')+'"></i></div>'+
       '<div style="min-width:0"><div class="nm">'+esc(o.nama)+(o.jabatan?' <span class="jab">'+esc(o.jabatan)+'</span>':'')+'</div><div class="sb">'+(o.lastM?esc(ringkasPesan(o.lastM)):(o.ol?'🟢 Online':'Offline'))+'</div></div>'+
       (o.un?'<span class="ub">'+o.un+'</span>':'')+'</div>';
@@ -1012,7 +1032,7 @@ async function ping(){
       var masuk=(r.pesan||[]).filter(function(m){return !ada[m.id]&&String(m.namaDari||'').toLowerCase()!==namaSaya();});
       tambahPesan(r.pesan||[]);
       (r.pesan||[]).forEach(function(m){CHAT_SEJAK=Math.max(CHAT_SEJAK,m.id);}); ls('sbi_chat_sejak',String(CHAT_SEJAK));
-      if(masuk.length&&PING_AWAL){var m=masuk[masuk.length-1];if(!CHAT_DENGAN||CHAT_DENGAN.nama.toLowerCase()!==String(m.namaDari).toLowerCase())toast('💬 Pesan baru dari '+m.namaDari);}
+      if(masuk.length&&PING_AWAL){var m=masuk[masuk.length-1];if(!CHAT_DENGAN||CHAT_DENGAN.nama.toLowerCase()!==String(m.namaDari).toLowerCase()){toast('💬 Pesan baru dari '+m.namaDari+' – ketuk untuk membuka');TOAST_CHAT=m.namaDari;}}
       PING_AWAL=true;
       renderTim(); if(CHAT_DENGAN){renderChatHead();renderChat(false);}
     }
