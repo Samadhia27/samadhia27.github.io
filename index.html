@@ -134,6 +134,14 @@
   .vw-cap{color:#fff;font-size:12px;margin-top:8px;opacity:.85;text-align:center}
   .vw-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.18);border:0;color:#fff;width:40px;height:56px;font-size:26px;border-radius:8px}
   .vw-prev{left:6px}.vw-next{right:6px}
+  .seg div{font-size:12px;padding:9px 2px}
+  .mention{color:#B91C1C;font-weight:700;background:#FEF2F2;border-radius:4px;padding:0 3px}
+  .sug{display:none;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .sug.on{display:flex}
+  .sug div{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:16px;padding:5px 10px;font-size:12px;font-weight:700}
+  .doc-box{margin-top:8px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px}
+  .doc-t{font-size:12px;font-weight:700;color:#1E40AF}
+  .btn-new{width:100%;border:0;background:var(--navy);color:#fff;border-radius:10px;padding:11px;font-weight:700;font-size:13px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -152,8 +160,8 @@
   <div class="bulan"><b>📅 Bulan</b><select id="pilihBulan" onchange="setFB(this.value)"></select></div>
   <div class="stats" id="stats"></div>
   <div class="tabs">
-    <div class="tab on" data-tab="laporan" onclick="pilihTab('laporan')">Laporan</div>
-    <div class="tab" data-tab="pekerjaan" onclick="pilihTab('pekerjaan')">Pekerjaan</div>
+    <div class="tab on" data-tab="laporan" id="tabLap" onclick="pilihTab('laporan')">Laporan</div>
+    <div class="tab" data-tab="pekerjaan" id="tabPek" onclick="pilihTab('pekerjaan')">Pekerjaan</div>
     <div class="tab" data-tab="catatan" onclick="pilihTab('catatan')">Catatan</div>
   </div>
   <div id="isi"><div class="loading">Memuat data...</div></div>
@@ -184,6 +192,19 @@
   <div class="msg" id="fmMsg"></div>
   <button class="btn" id="fmKirim" onclick="kirimMasalah()">Kirim Foto ke Tim</button>
   <button class="btn gray" onclick="tutup('mMasalah')">Batal</button>
+</div></div>
+
+<!-- Hasil General Affair (SPV) -->
+<div class="modal" id="mGA" onclick="if(event.target===this)tutup('mGA')"><div class="sheet">
+  <h3>📷 Lapor Hasil – General Affair</h3><div class="det" id="gaJudul"></div>
+  <label>Nama SPV</label><input type="text" id="gaNama">
+  <label>Catatan hasil pekerjaan</label><textarea id="gaCatatan" placeholder="Contoh: dokumen sudah diserahkan ke kantor kelurahan, tanda terima terlampir"></textarea>
+  <label>Foto dokumentasi (bisa pilih beberapa, maks. 6)</label><input type="file" id="gaFoto" accept="image/*" multiple onchange="prevGA(this)"><div class="prevs" id="gaPrev"></div>
+  <label>Video dokumentasi (opsional)</label><input type="file" id="gaVideo" accept="video/*"><div class="hint">Maksimal 25 MB.</div>
+  <div class="msg" id="gaMsg"></div>
+  <button class="btn" id="gaKirim" onclick="kirimGA()">Kirim ke PM</button>
+  <button class="btn gray" onclick="tutup('mGA')">Batal</button>
+  <p class="det" style="margin-top:8px">Setelah dikirim, status berubah menjadi <b>DIPERIKSA PM</b>.</p>
 </div></div>
 
 <!-- Nama pengguna -->
@@ -269,6 +290,21 @@ function info(k){
   rts.forEach(function(r){sum+=Number(r.nilai)||0;});
   return {love:c.love,like:c.like,unlike:c.unlike,mine:o.rx[DEV]||'',kom:o.kom,ratings:rts,avg:rts.length?sum/rts.length:0,myRating:o.rt[DEV]?Number(o.rt[DEV].nilai):0};
 }
+function gaAll(){return (DATA.ga||[]);}
+function gaB(){return gaAll().filter(function(x){return cocok(kunciBulan(x.tanggal));});}
+function itemDariGA(x){
+  var it={jenis:'ga',sheet:'General Affair',lokasi:x.lokasi,masalah:x.perihal,perihal:x.perihal,status:x.status,prioritas:x.prioritas,tanggal:x.tanggal,
+    spv:x.spv,pendamping:x.pendamping,instruksi:x.instruksi,dokumen:x.dokumen||[],catatan:x.catatan,dokumentasi:x.dokumentasi||[],video:x.video||[],
+    diupload:x.diupload,updateTerakhir:x.updateTerakhir,row:x.row,fotoMasalah:[]};
+  it.key=kunci(it.sheet,it.lokasi,it.masalah); ITEMS[it.key]=it; return it;
+}
+function daftarNama(){
+  var s={};
+  function add(v){String(v||'').split(/\s*(?:&|,|\/|\bdan\b)\s*/i).forEach(function(n){n=n.trim();if(n&&n!=='-'&&!/^belum/i.test(n)&&n.length<40)s[n]=1;});}
+  (DATA.laporan||[]).forEach(function(x){add(x.spv);add(x.siteSpv);});
+  (DATA.ga||[]).forEach(function(x){add(x.spv);add(x.pendamping);});
+  return Object.keys(s).sort();
+}
 function laporanAll(){return (DATA.laporan||[]).filter(function(x){return (x.kategori||'SPPG')===KAT;});}
 function laporanB(){return laporanAll().filter(function(x){return cocok(kunciBulan(x.tanggal));});}
 function itemDariLaporan(x){
@@ -294,16 +330,32 @@ function tampil(){
   document.getElementById('upd').textContent='Diperbarui '+d.diperbarui+' WIB'+(isPM()?'  ·  👤 Mode PM':'');
   var nS=(d.laporan||[]).filter(function(x){return (x.kategori||'SPPG')==='SPPG'&&x.status!=='SELESAI';}).length;
   var nU=(d.laporan||[]).filter(function(x){return x.kategori==='UMUM'&&x.status!=='SELESAI';}).length;
+  var nG=(d.ga||[]).filter(function(x){return x.status!=='SELESAI';}).length;
   document.getElementById('seg').innerHTML=
     '<div class="'+(KAT==='SPPG'?'on':'')+'" onclick="setKat(\'SPPG\')">🏗️ Project SPPG<small>'+nS+' belum selesai</small></div>'+
-    '<div class="'+(KAT==='UMUM'?'on':'')+'" onclick="setKat(\'UMUM\')">🏢 Project Umum<small>'+nU+' belum selesai</small></div>';
+    '<div class="'+(KAT==='UMUM'?'on':'')+'" onclick="setKat(\'UMUM\')">🏢 Project Umum<small>'+nU+' belum selesai</small></div>'+
+    '<div class="'+(KAT==='GA'?'on':'')+'" onclick="setKat(\'GA\')">🗂️ General Affair<small>'+nG+' belum selesai</small></div>';
+  var isGA=KAT==='GA';
+  document.getElementById('tabLap').textContent=isGA?'Tugas GA':'Laporan';
+  document.getElementById('tabPek').style.display=isGA?'none':'';
+  if(isGA&&TAB==='pekerjaan')TAB='laporan';
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.getAttribute('data-tab')===TAB);});
   renderBulan();
+  if(isGA){
+    var g=gaB().map(itemDariGA), gS=g.filter(function(x){return x.status==='SELESAI';}).length, gT=g.length-gS;
+    var gU=g.filter(function(x){return x.prioritas==='URGENT'&&x.status!=='SELESAI';}).length;
+    document.getElementById('stats').innerHTML=
+      '<div class="stat"><div class="v">'+gT+'</div><div class="l">Tugas belum selesai</div></div>'+
+      '<div class="stat red"><div class="v">'+gU+'</div><div class="l">Urgent belum selesai</div></div>'+
+      '<div class="stat green"><div class="v">'+gS+'/'+g.length+'</div><div class="l">Tugas selesai</div></div>'+
+      '<div class="stat"><div class="v">'+(g.length?Math.round(gS/g.length*100):0)+'%</div><div class="l">Progres tugas</div></div>';
+  }
   var l=laporanB().map(itemDariLaporan), p=kerjaB();
   var pS=p.filter(function(x){return x.status==='SELESAI';}).length;
   var lT=l.filter(function(x){return x.status!=='SELESAI';});
   var urg=lT.filter(function(x){return x.prioritas==='URGENT';}).length;
   var pct=p.length?Math.round(pS/p.length*100):0;
-  document.getElementById('stats').innerHTML=
+  if(!isGA)document.getElementById('stats').innerHTML=
     '<div class="stat"><div class="v">'+lT.length+'</div><div class="l">Laporan belum selesai</div></div>'+
     '<div class="stat red"><div class="v">'+urg+'</div><div class="l">Urgent belum selesai</div></div>'+
     '<div class="stat green"><div class="v">'+pS+'/'+p.length+'</div><div class="l">Pekerjaan selesai</div></div>'+
@@ -318,7 +370,7 @@ function setKat(k){KAT=k;ls('sbi_kat',k);FILTER_L='terbuka';tampil();window.scro
 function renderBulan(){
   var set={};
   if(KAT==='SPPG')(DATA.pekerjaan||[]).forEach(function(x){var k=kunciBulan(x.tglLapor)||kunciBulan(x.target);if(k)set[k]=1;});
-  laporanAll().forEach(function(x){var k=kunciBulan(x.tanggal);if(k)set[k]=1;});
+  (KAT==='GA'?gaAll():laporanAll()).forEach(function(x){var k=kunciBulan(x.tanggal);if(k)set[k]=1;});
   var keys=Object.keys(set).sort().reverse();
   if(FILTER_B!=='semua'&&!set[FILTER_B])FILTER_B='semua';
   var s=document.getElementById('pilihBulan');
@@ -330,7 +382,7 @@ function pilihTab(t){TAB=t;document.querySelectorAll('.tab').forEach(function(e)
 function render(){
   if(!DATA)return;
   var el=document.getElementById('isi');
-  if(TAB==='laporan')el.innerHTML=htmlLaporan(); else if(TAB==='pekerjaan')el.innerHTML=htmlPekerjaan(); else el.innerHTML=htmlCatatan();
+  if(TAB==='laporan')el.innerHTML=KAT==='GA'?htmlGA():htmlLaporan(); else if(TAB==='pekerjaan')el.innerHTML=htmlPekerjaan(); else el.innerHTML=htmlCatatan();
 }
 function chips(list,aktif,fn){return '<div class="chips">'+list.map(function(c){return '<div class="chip'+(c[0]===aktif?' on':'')+'" onclick="'+fn+'(\''+c[0]+'\')">'+c[1]+'</div>';}).join('')+'</div>';}
 function setFL(v){FILTER_L=v;render();}
@@ -395,6 +447,43 @@ function htmlLaporan(){
     '</div>';
   }).join('');
 }
+function htmlGA(){
+  var l=gaB().map(itemDariGA);
+  var f=l.filter(function(x){
+    if(FILTER_L==='terbuka')return x.status!=='SELESAI';
+    if(FILTER_L==='urgent')return x.prioritas==='URGENT'&&x.status!=='SELESAI';
+    if(FILTER_L==='foto')return x.dokumen.length>0;
+    if(FILTER_L==='diperiksa')return x.status==='DIPERIKSA PM';
+    if(FILTER_L==='selesai')return x.status==='SELESAI';
+    return true;
+  });
+  var h=chips([['terbuka','Belum selesai'],['urgent','🚨 Urgent'],['foto','📄 Ada dokumen'],['diperiksa','📷 Diperiksa PM'],['selesai','✅ Selesai'],['semua','Semua']],FILTER_L,'setFL');
+  if(isPM())h='<div class="det" style="margin-bottom:8px">Tugas GA baru diisi di sheet <b>General Affair</b> (mulai baris 6). Tim otomatis mendapat notifikasi.</div>'+h;
+  if(!gaAll().length)return h+'<div class="empty">Belum ada tugas <b>General Affair</b>.<br>Tambahkan di sheet <b>General Affair</b> mulai baris 6: perihal, lokasi tujuan, SPV, pendamping, jadwal.</div>';
+  if(!f.length)return h+'<div class="empty">Tidak ada tugas di kategori ini.</div>';
+  return h+f.map(function(x){
+    var selesai=x.status==='SELESAI';
+    var b='<div class="badges">'+(x.prioritas==='URGENT'?'<span class="badge b-URGENT">URGENT</span>':'')+badge(x.status)+'</div>';
+    var md=mediaDok(x), mh=mediaHasilGA(x);
+    return '<div class="card'+(x.prioritas==='URGENT'&&!selesai?' urgent':'')+'">'+
+      '<div class="row" onclick="bukaDetailEl(this)" data-k="'+esc(x.key)+'"><div><div class="loc">🗂️ General Affair'+(x.tanggal?' · '+esc(x.tanggal):'')+'</div><div class="title">'+esc(x.perihal)+'</div></div>'+b+'</div>'+
+      (kosong(x.lokasi)?'':'<div class="det"><b>Lokasi tujuan:</b> '+esc(x.lokasi)+'</div>')+
+      (kosong(x.spv)?'':'<div class="det" style="margin-top:6px"><b>SPV bertugas:</b> <span class="spv">'+esc(x.spv)+'</span></div>')+
+      (kosong(x.pendamping)?'':'<div class="det"><b>Pendamping:</b> '+esc(x.pendamping)+'</div>')+
+      (kosong(x.instruksi)?'':'<div class="det"><b>Instruksi PM:</b> '+esc(x.instruksi)+'</div>')+
+      (md.length?'<div class="doc-box"><div class="doc-t">📄 Foto / SS dokumen ('+md.length+') – ketuk untuk melihat</div>'+galeri(md)+'</div>':'')+
+      ((mh.length||!kosong(x.catatan))?'<div class="ok-box"><div class="ok-t">'+(selesai?'✅ Hasil pekerjaan':'📷 Hasil dari SPV')+'</div>'+(kosong(x.catatan)?'':'<div class="det"><b>Catatan:</b> '+esc(x.catatan)+'</div>')+galeri(mh)+'</div>':'')+
+      (!selesai?'<button class="btn-up" onclick="bukaGA('+x.row+')">📷 Lapor Hasil (SPV)</button>':'')+
+      (isPM()?'<button class="btn-fm" onclick="bukaDokGA('+x.row+')">➕ Kirim Foto/SS Dokumen (PM)</button>':'')+
+      barAksi(x)+
+    '</div>';
+  }).join('');
+}
+function mediaDok(it){return (it.dokumen||[]).map(function(id,i){return {t:'i',id:id,c:'Dokumen '+(i+1)};});}
+function mediaHasilGA(it){
+  var a=(it.dokumentasi||[]).map(function(id,i){return {t:'i',id:id,c:'Dokumentasi '+(i+1)};});
+  (it.video||[]).forEach(function(id,i){a.push({t:'v',id:id,c:'VIDEO '+(i+1)});}); return a;
+}
 function htmlPekerjaan(){
   var p=kerjaB(), grup={}, urutan=[];
   p.forEach(function(x){if(!grup[x.lokasi]){grup[x.lokasi]=[];urutan.push(x.lokasi);}grup[x.lokasi].push(x);});
@@ -425,7 +514,7 @@ function htmlCatatan(){
   var p=DATA.pengumuman||[];
   return '<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
     '<div class="card note"><h3>📲 Pasang aplikasi</h3><p><b>Android (Chrome):</b> tombol <i>Install</i> atau menu ⋮ → <i>Instal aplikasi</i>.</p><p><b>iPhone (Safari):</b> Bagikan → <i>Add to Home Screen</i>.</p></div>'+
-    '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5.</p></div>'+
+    '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5. Ketik <b>@nama</b> di komentar untuk menyebut SPV.</p></div>'+
     '<div class="card note"><h3>🏷️ Arti status</h3>'+
       ['BARU|Laporan baru, belum ditangani','PERLU CEK|Perlu dicek ke lokasi','TERJADWAL|Sudah ada jadwal eksekusi','ON PROGRESS|Sedang dikerjakan','DIPERIKSA PM|Progres sudah diupload SPV, menunggu PM','SELESAI|Selesai 100% (diputuskan PM)'].map(function(s){var p2=s.split('|');return '<p style="margin-top:6px">'+badge(p2[0])+' '+p2[1]+'</p>';}).join('')+'</div>'+
     '<div class="card note"><h3>📢 Pengumuman terakhir</h3>'+(p.length?p.map(function(x){return '<p style="margin-bottom:8px">'+esc(x.pesan)+'<br><span style="font-size:11px;color:var(--muted)">'+esc(x.waktu)+'</span></p>';}).join(''):'<p style="color:var(--muted)">Belum ada pengumuman.</p>')+'</div>';
@@ -438,12 +527,17 @@ function bukaDetail(key,refresh,fokus){
   var f=info(key), selesai=it.status==='SELESAI';
   var kv=function(a,b){return kosong(b)?'':'<div>'+a+'</div><div>'+esc(b)+'</div>';};
   var mm=mediaMasalah(it), mp=mediaProgres(it);
+  if(it.jenis==='ga'){mm=[];mp=mediaHasilGA(it);}
   var h='<div class="dhead"><div><div class="loc">'+esc(singkat(it.lokasi))+(it.tanggal?' · '+esc(it.tanggal):'')+'</div><div class="title">'+esc(it.masalah)+'</div>'+
       (it.prioritas==='URGENT'?'<span class="badge b-URGENT">URGENT</span> ':'')+badge(it.status)+'</div><button class="x" onclick="tutup(\'mDetail\')">✕</button></div>';
+  if(it.jenis==='ga'){
+    h+='<div class="kv">'+kv('Perihal',it.perihal)+kv('SPV bertugas',it.spv)+kv('Pendamping',it.pendamping)+kv('Tanggal / jadwal',it.tanggal)+kv('Lokasi tujuan',it.lokasi)+kv('Instruksi PM',it.instruksi)+'</div>';
+    var md=mediaDok(it); if(md.length)h+='<div class="sec doc-box"><div class="doc-t">📄 Foto / SS dokumen ('+md.length+')</div>'+galeri(md)+'</div>';
+  } else
   h+='<div class="kv">'+kv('Pekerjaan',it.pekerjaan)+kv('Keterangan',it.keterangan)+kv('SPV',it.spv)+kv('Site SPV',it.siteSpv)+kv('Teknisi',it.teknisi)+kv('Target',it.target)+kv('Pelapor',it.pelapor)+'</div>';
   if(mm.length)h+='<div class="sec fm-box"><div class="fm-t">🔍 Foto Masalah ('+mm.length+')</div>'+galeri(mm)+'</div>';
   var done='';
-  done+=kv('Tindak lanjut',it.tindak)+kv('Catatan SPV',it.catatanSpv)+kv('Diupload',it.diupload)+kv('Update terakhir',it.updateTerakhir);
+  done+=kv('Tindak lanjut',it.tindak)+kv(it.jenis==='ga'?'Catatan hasil':'Catatan SPV',it.jenis==='ga'?it.catatan:it.catatanSpv)+kv('Diupload',it.diupload)+kv('Update terakhir',it.updateTerakhir);
   if(done||mp.length)h+='<div class="sec ok-box"><div class="ok-t">'+(selesai?'✅ Apa yang sudah selesai':'📷 Progres pekerjaan')+'</div>'+(done?'<div class="kv" style="margin-top:6px">'+done+'</div>':'')+galeri(mp)+'</div>';
   h+='<div class="sec">'+barAksi(it,true)+'</div>';
   if(selesai){
@@ -454,8 +548,13 @@ function bukaDetail(key,refresh,fokus){
       f.ratings.filter(function(r){return r.teks||r.nama;}).map(function(r){return '<div class="kom"><b>'+esc(r.nama||'Anonim')+'</b> <span class="st">'+bintang(r.nilai)+'</span><small>'+esc(r.waktu)+'</small>'+(r.teks?'<div>'+esc(r.teks)+'</div>':'')+'</div>';}).join('')+'</div>';
   }
   h+='<div class="sec" id="secKom"><h4>💬 Komentar ('+f.kom.length+')</h4>'+
-    (f.kom.length?f.kom.map(function(c){return '<div class="kom"><b>'+esc(c.nama)+'</b><small>'+esc(c.waktu)+'</small><div>'+esc(c.teks)+'</div></div>';}).join(''):'<p class="det">Belum ada komentar. Jadilah yang pertama.</p>')+
-    '<div class="kin"><input type="text" id="komIn" placeholder="Tulis komentar..." onkeydown="if(event.key===\'Enter\')kirimKomentar()"><button onclick="kirimKomentar()">Kirim</button></div></div>';
+    (f.kom.length?f.kom.map(function(c){return '<div class="kom"><b>'+esc(c.nama)+'</b><small>'+esc(c.waktu)+'</small><div>'+sorot(c.teks)+'</div></div>';}).join(''):'<p class="det">Belum ada komentar. Jadilah yang pertama.</p>')+
+    '<div class="kin"><input type="text" id="komIn" placeholder="Tulis komentar... ketik @ untuk menyebut SPV" oninput="cekMention(this)" onkeydown="if(event.key===\'Enter\')kirimKomentar()"><button onclick="kirimKomentar()">Kirim</button></div><div class="sug" id="sug"></div>'+
+    '<div class="hint">Ketik <b>@</b> lalu pilih nama untuk menyebut SPV. Semua pengguna aplikasi menerima notifikasinya.</div></div>';
+  if(it.jenis==='ga'){
+    if(!selesai)h+='<button class="btn-up" onclick="bukaGA('+it.row+')">📷 Lapor Hasil (SPV)</button>';
+    if(isPM())h+='<button class="btn-fm" onclick="bukaDokGA('+it.row+')">➕ Kirim Foto/SS Dokumen (PM)</button>';
+  }
   if(it.jenis==='lap'){
     if(!selesai)h+='<button class="btn-up" onclick="bukaUpload('+it.row+',\''+esc(it.sheet)+'\')">📷 Upload Progres (SPV)</button>';
     if(isPM())h+='<button class="btn-fm" onclick="bukaMasalah('+it.row+',\''+esc(it.sheet)+'\')">➕ Tambah Foto Masalah (PM)</button>';
@@ -467,6 +566,36 @@ function bukaDetail(key,refresh,fokus){
 }
 function tutup(id){document.getElementById(id).classList.remove('on');}
 function pilihBintang(n){var r=document.getElementById('rateIn');r.setAttribute('data-v',n);[].slice.call(r.children).forEach(function(s,i){s.classList.toggle('on',i<n);});}
+
+/* ---------- Mention @ ---------- */
+function sorot(t){
+  var s=esc(t), names=daftarNama().sort(function(a,b){return b.length-a.length;}), tanda=[];
+  names.forEach(function(n){var e='@'+esc(n);var i=s.indexOf(e);while(i>-1){tanda.push([i,e.length]);i=s.indexOf(e,i+e.length);}});
+  tanda.sort(function(a,b){return a[0]-b[0];});
+  var out='',pos=0;
+  tanda.forEach(function(m){if(m[0]<pos)return;out+=s.slice(pos,m[0])+'<span class="mention">'+s.substr(m[0],m[1])+'</span>';pos=m[0]+m[1];});
+  out+=s.slice(pos);
+  return out.replace(/(^|\s)(@[^\s<@]+)(?![^<]*<\/span>)/g,'$1<span class="mention">$2</span>');
+}
+function cekMention(inp){
+  var sug=document.getElementById('sug'), pos=inp.selectionStart||inp.value.length, sebelum=inp.value.slice(0,pos), m=sebelum.match(/@([^@]{0,20})$/);
+  if(!m||/\s{2}/.test(m[1])){sug.classList.remove('on');return;}
+  var q=m[1].toLowerCase().trim(), cocokN=daftarNama().filter(function(n){return !q||n.toLowerCase().indexOf(q)>-1;}).slice(0,8);
+  if(!cocokN.length){sug.classList.remove('on');return;}
+  sug.innerHTML=cocokN.map(function(n){return '<div data-n="'+esc(n)+'" onclick="pilihMention(this)">@'+esc(n)+'</div>';}).join('');
+  sug.classList.add('on');
+}
+function pilihMention(el){
+  var inp=document.getElementById('komIn'), n=el.getAttribute('data-n'), pos=inp.selectionStart||inp.value.length;
+  var a=inp.value.slice(0,pos).replace(/@([^@]{0,20})$/,'@'+n+' '), b=inp.value.slice(pos);
+  inp.value=a+b; inp.focus(); inp.setSelectionRange(a.length,a.length);
+  document.getElementById('sug').classList.remove('on');
+}
+function mentionDari(t){
+  var hasil=daftarNama().filter(function(n){return t.indexOf('@'+n)>-1;});
+  (t.match(/@[^\s@,.!?:;]+/g)||[]).forEach(function(x){x=x.slice(1);if(!hasil.some(function(n){return n.indexOf(x)===0;}))hasil.push(x);});
+  return hasil.slice(0,5);
+}
 
 /* ---------- Interaksi ---------- */
 function kirim(body){return fetch(API_URL,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();});}
@@ -487,7 +616,7 @@ function kirimKomentar(){
   pastikanNama(function(nama){
     DATA.komentar=DATA.komentar||[]; DATA.komentar.push({sheet:it.sheet,lokasi:it.lokasi,masalah:it.masalah,nama:nama,teks:teks,waktu:waktuNow()});
     inp.value=''; tampil(); bukaDetail(key,true,'kom');
-    kirim({action:'komentar',sheet:it.sheet,lokasi:it.lokasi,masalah:it.masalah,nama:nama,teks:teks}).then(function(r){if(!r.ok)alert('Komentar gagal: '+r.pesan);}).catch(function(){alert('Komentar gagal terkirim, cek koneksi.');});
+    kirim({action:'komentar',sheet:it.sheet,lokasi:it.lokasi,masalah:it.masalah,nama:nama,teks:teks,mention:mentionDari(teks)}).then(function(r){if(!r.ok)alert('Komentar gagal: '+r.pesan);}).catch(function(){alert('Komentar gagal terkirim, cek koneksi.');});
   });
 }
 function kirimRating(){
@@ -569,9 +698,19 @@ async function kirimUpload(){
 }
 
 /* ---------- Foto masalah (PM) ---------- */
-var FM=null;
+var FM=null, FM_GA=false;
+function cariGA(row){return (DATA.ga||[]).filter(function(x){return x.row===row;})[0];}
+function bukaDokGA(row){
+  var g=cariGA(row); if(!g)return;
+  FM={row:g.row,masalah:g.perihal,lokasi:g.lokasi,sheet:'General Affair'}; FM_GA=true;
+  document.querySelector('#mMasalah h3').textContent='➕ Foto / SS Dokumen (PM)';
+  document.getElementById('fmJudul').textContent='General Affair · '+g.perihal;
+  document.getElementById('fmFoto').value=''; document.getElementById('fmPrev').innerHTML=''; document.getElementById('fmKet').value=''; document.getElementById('fmMsg').textContent=''; document.getElementById('fmKirim').disabled=false;
+  document.getElementById('mMasalah').classList.add('on');
+}
 function bukaMasalah(row,sheet){
-  FM=cariLap(row,sheet); if(!FM)return;
+  FM=cariLap(row,sheet); if(!FM)return; FM_GA=false;
+  document.querySelector('#mMasalah h3').textContent='➕ Foto Masalah (PM)';
   document.getElementById('fmJudul').textContent=singkat(FM.lokasi)+' · '+FM.masalah;
   document.getElementById('fmFoto').value=''; document.getElementById('fmPrev').innerHTML=''; document.getElementById('fmKet').value=''; document.getElementById('fmMsg').textContent=''; document.getElementById('fmKirim').disabled=false;
   document.getElementById('mMasalah').classList.add('on');
@@ -584,10 +723,39 @@ async function kirimMasalah(){
   btn.disabled=true; msg.textContent='Mengunggah '+files.length+' foto... mohon tunggu';
   try{
     var fotos=[]; for(var i=0;i<files.length;i++)fotos.push(await kompres(files[i]));
-    var r=await kirim({action:'fotoMasalah',sheet:FM.sheet||'Laporan Terbaru',row:FM.row,masalah:FM.masalah,keterangan:document.getElementById('fmKet').value.trim(),fotos:fotos});
+    var ket=document.getElementById('fmKet').value.trim();
+    var r=await kirim(FM_GA?{action:'gaDokumen',row:FM.row,perihal:FM.masalah,keterangan:ket,fotos:fotos}:{action:'fotoMasalah',sheet:FM.sheet||'Laporan Terbaru',row:FM.row,masalah:FM.masalah,keterangan:ket,fotos:fotos});
     if(r.ok){msg.textContent='✅ '+r.jumlah+' foto terkirim ke tim';setTimeout(function(){tutup('mMasalah');muat();},1200);}
     else{msg.textContent='Gagal: '+r.pesan;btn.disabled=false;}
   }catch(e){msg.textContent='Gagal mengirim: '+e;btn.disabled=false;}
+}
+
+/* ---------- Hasil General Affair (SPV) ---------- */
+var GA=null;
+function bukaGA(row){
+  GA=cariGA(row); if(!GA)return;
+  document.getElementById('gaJudul').textContent=GA.perihal+(GA.lokasi?' · '+GA.lokasi:'');
+  document.getElementById('gaNama').value=ls('sbi_nama')||(kosong(GA.spv)?'':GA.spv);
+  document.getElementById('gaCatatan').value=kosong(GA.catatan)?'':GA.catatan;
+  document.getElementById('gaFoto').value=''; document.getElementById('gaPrev').innerHTML=''; document.getElementById('gaVideo').value=''; document.getElementById('gaMsg').textContent=''; document.getElementById('gaKirim').disabled=false;
+  document.getElementById('mGA').classList.add('on');
+}
+function prevGA(inp){document.getElementById('gaPrev').innerHTML=[].slice.call(inp.files).map(function(f){return '<img src="'+URL.createObjectURL(f)+'">';}).join('');}
+async function kirimGA(){
+  var msg=document.getElementById('gaMsg'), btn=document.getElementById('gaKirim');
+  var files=[].slice.call(document.getElementById('gaFoto').files), fv=document.getElementById('gaVideo').files[0];
+  var nama=document.getElementById('gaNama').value.trim(), cat=document.getElementById('gaCatatan').value.trim();
+  if(!nama){msg.textContent='Isi nama SPV.';return;}
+  if(!files.length&&!fv&&!cat){msg.textContent='Isi catatan, foto, atau video.';return;}
+  if(files.length>6){msg.textContent='Maksimal 6 foto sekali kirim.';return;}
+  btn.disabled=true; msg.textContent=fv?'Mengunggah foto & video... mohon tunggu (bisa 1–2 menit)':'Mengirim... mohon tunggu';
+  try{
+    ls('sbi_nama',nama);
+    var fotos=[]; for(var i=0;i<files.length;i++)fotos.push(await kompres(files[i]));
+    var r=await kirim({action:'gaHasil',row:GA.row,perihal:GA.perihal,nama:nama,catatan:cat,fotos:fotos,video:await bacaVideo(fv)});
+    if(r.ok){msg.textContent='✅ Terkirim. Status: DIPERIKSA PM';setTimeout(function(){tutup('mGA');muat();},1200);}
+    else{msg.textContent='Gagal: '+r.pesan;btn.disabled=false;}
+  }catch(e){msg.textContent='Gagal: '+e;btn.disabled=false;}
 }
 
 /* ---------- Install & notifikasi ---------- */
