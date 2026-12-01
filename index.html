@@ -189,7 +189,7 @@ function setFB(v){FILTER_B=v;try{localStorage.setItem('sbi_bulan',v);}catch(e){}
 function laporanB(){return DATA.laporan.filter(function(x){return cocok(blnL(x));});}
 function kerjaB(){
   var a=DATA.pekerjaan.filter(function(x){return cocok(blnP(x));}).map(function(x){return {lokasi:x.lokasi,uraian:x.uraian,volume:x.volume,teknisi:x.teknisi,target:x.target,status:x.status,keterangan:x.keterangan};});
-  var b=laporanB().map(function(x){return {lokasi:x.lokasi,uraian:x.masalah,volume:x.pekerjaan,teknisi:x.teknisi,target:x.target,status:x.status,keterangan:x.tindak,spv:x.spv,fotoMasalah:x.fotoMasalah};});
+  var b=laporanB().map(function(x){return {lokasi:x.lokasi,uraian:x.masalah,volume:x.pekerjaan,teknisi:x.teknisi,target:x.target,status:x.status,keterangan:x.tindak,spv:x.spv,siteSpv:x.siteSpv,fotoMasalah:x.fotoMasalah};});
   return a.concat(b);
 }
 function renderBulan(){
@@ -287,7 +287,7 @@ function htmlLaporan(){
       '<div class="title">'+esc(x.masalah)+'</div></div>'+b+'</div>'+
       (kosong(x.pekerjaan)?'':'<div class="det"><b>Perlu:</b> '+esc(x.pekerjaan)+'</div>')+
       (kosong(x.keterangan)?'':'<div class="det"><b>Ket:</b> '+esc(x.keterangan)+'</div>')+
-      (kosong(x.spv)?'':'<div class="det" style="margin-top:6px"><b>SPV:</b> <span class="spv">'+esc(x.spv)+'</span></div>')+
+      (kosong(x.spv)?'':'<div class="det" style="margin-top:6px"><b>SPV:</b> <span class="spv">'+esc(x.spv)+'</span></div>')+(kosong(x.siteSpv)?'':'<div class="det" style="margin-top:4px"><b>Site SPV:</b> <span class="spv">'+esc(x.siteSpv)+'</span></div>')+
       (kosong(x.teknisi)?'':'<div class="det"><b>Teknisi:</b> '+esc(x.teknisi)+'</div>')+
       (kosong(x.target)?'':'<div class="det"><b>Target:</b> '+esc(x.target)+'</div>')+
       (kosong(x.tindak)?'':'<div class="det"><b>Tindak lanjut:</b> '+esc(x.tindak)+'</div>')+
@@ -319,7 +319,7 @@ function htmlPekerjaan(){
         return '<div class="item"><div class="ic">'+(ok?'✅':'⏳')+'</div><div style="flex:1">'+
           '<div class="row"><div class="t">'+esc(x.uraian)+'</div>'+badge(x.status)+'</div>'+
           '<div class="s">'+esc(x.volume)+(kosong(x.teknisi)?'':' · '+esc(x.teknisi))+(kosong(x.target)?'':' · '+esc(x.target))+'</div>'+
-          (kosong(x.spv)?'':'<div class="s">SPV: <span class="spv">'+esc(x.spv)+'</span></div>')+htmlMasalah(x)+
+          (kosong(x.spv)?'':'<div class="s">SPV: <span class="spv">'+esc(x.spv)+'</span>'+(kosong(x.siteSpv)?'':' · Site SPV: <span class="spv">'+esc(x.siteSpv)+'</span>')+'</div>')+htmlMasalah(x)+
           (kosong(x.keterangan)?'':'<div class="s">'+esc(x.keterangan)+'</div>')+
         '</div></div>';
       }).join('')+'</div>';
