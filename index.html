@@ -163,6 +163,21 @@
 <script>
 var API_URL = 'https://script.google.com/macros/s/AKfycbzSTOgYSuGE3_Z_48FNNlKh3LDQtDiuW-2yMLyCsdWbYJUIlkQVyIzVGwoTJWJjDKVQlw/exec';
 var ONESIGNAL_APP_ID = '927a1954-718d-46a2-abe4-cd197b9ead42';
+var PM_HASH = '8a9486739e4c896bc4a3266d91e41ba52ff8e9d6ec62fd3e8b4b5917c173cd3f';
+var MODE_PM = (function(){try{return localStorage.getItem('sbi_pm')==='1';}catch(e){return false;}})();
+function isPM(){return MODE_PM;}
+(async function(){
+  try{
+    var q=new URLSearchParams(location.search).get('pm'); if(!q)return;
+    if(q==='off'){localStorage.removeItem('sbi_pm');MODE_PM=false;}
+    else{
+      var h=[].slice.call(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(q)))).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+      if(h===PM_HASH){localStorage.setItem('sbi_pm','1');MODE_PM=true;}
+    }
+    history.replaceState(null,'',location.pathname);
+    if(DATA)tampil();
+  }catch(e){}
+})();
 var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 var FILTER_B = (function(){try{return localStorage.getItem('sbi_bulan')||'semua';}catch(e){return 'semua';}})();
 function kunciBulan(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+('0'+m[2]).slice(-2):'';}
@@ -205,7 +220,7 @@ function muat(){
 
 function tampil(){
   var d=DATA;
-  document.getElementById('upd').textContent='Diperbarui '+d.diperbarui+' WIB';
+  document.getElementById('upd').textContent='Diperbarui '+d.diperbarui+' WIB'+(isPM()?'  ·  👤 Mode PM':'');
 
   renderBulan();
   var p=kerjaB(), l=laporanB();
@@ -277,7 +292,7 @@ function htmlLaporan(){
       (kosong(x.target)?'':'<div class="det"><b>Target:</b> '+esc(x.target)+'</div>')+
       (kosong(x.tindak)?'':'<div class="det"><b>Tindak lanjut:</b> '+esc(x.tindak)+'</div>')+
       (kosong(x.pelapor)?'':'<div class="det">Pelapor: '+esc(x.pelapor)+'</div>')+
-      htmlMasalah(x)+htmlFoto(x)+(x.status!=='SELESAI'?'<button class="btn-up" onclick="bukaUpload('+x.row+')">📷 Upload Progres (SPV)</button>':'')+'<button class="btn-fm" onclick="bukaMasalah('+x.row+')">➕ Tambah Foto Masalah (PM)</button>'+
+      htmlMasalah(x)+htmlFoto(x)+(x.status!=='SELESAI'?'<button class="btn-up" onclick="bukaUpload('+x.row+')">📷 Upload Progres (SPV)</button>':'')+(isPM()?'<button class="btn-fm" onclick="bukaMasalah('+x.row+')">➕ Tambah Foto Masalah (PM)</button>':'')+
     '</div>';
   }).join('');
 }
