@@ -230,6 +230,20 @@
   .fab.red b{display:block}
   .fab i{position:absolute;right:3px;bottom:3px;width:14px;height:14px;border-radius:50%;background:#22C55E;border:2px solid #fff;box-shadow:0 0 6px #22C55E;display:none}
   .fab.green i{display:block}
+  .stat{cursor:pointer;transition:transform .1s,box-shadow .1s}
+  .stat:hover{box-shadow:0 4px 14px rgba(15,23,42,.08)}
+  .stat:active{transform:scale(.98)}
+  .stat .go2{font-size:10px;color:var(--blue);font-weight:700;margin-top:5px}
+  .donut{width:200px;height:200px;border-radius:50%;margin:16px auto 10px;display:flex;align-items:center;justify-content:center}
+  .donut>div{width:136px;height:136px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut b{font-size:36px;line-height:1}.donut small{color:var(--muted);font-size:12px;margin-top:4px}
+  .lg{display:flex;justify-content:center;gap:8px 16px;font-size:13px;flex-wrap:wrap;margin:6px 0}
+  .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .sbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0;background:var(--line)}
+  .lrow{margin:12px 0}
+  .lrow .t{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .lrow .bar{height:10px;margin-top:5px}
+  .bar i.sisa{background:#F59E0B}
   .fspv{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
   .dlk{display:inline-block;margin:6px 6px 0 0;font-size:11px;font-weight:700;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:4px 8px;text-decoration:none}
   .fl{margin-top:6px}
@@ -265,6 +279,9 @@
 
 <!-- Detail pekerjaan -->
 <div class="modal" id="mDetail" onclick="if(event.target===this)tutup('mDetail')"><div class="sheet" id="detailIsi"></div></div>
+
+<!-- Diagram progres -->
+<div class="modal" id="mDiag" onclick="if(event.target===this)tutup('mDiag')"><div class="sheet" id="diagIsi"></div></div>
 
 <!-- Upload progres SPV -->
 <div class="modal" id="mUpload" onclick="if(event.target===this)tutup('mUpload')"><div class="sheet">
@@ -515,6 +532,8 @@ function tampil(){
     '<div class="stat red"><div class="v">'+urg+'</div><div class="l">Urgent belum selesai</div></div>'+
     '<div class="stat green"><div class="v">'+pS+'/'+p.length+'</div><div class="l">Pekerjaan selesai</div></div>'+
     '<div class="stat"><div class="v">'+pct+'%</div><div class="l">Progres pekerjaan</div></div>';
+  var hint=isFin?['Lihat persiapan ›','Lihat sedang dikerjakan ›','Lihat yang selesai ›','Lihat nota ›']:(isGA?['Lihat tugas ›','Lihat urgent ›','Lihat yang selesai ›','Lihat diagram 📊']:['Lihat laporan ›','Lihat urgent ›','Lihat daftar selesai ›','Lihat diagram 📊']);
+  [].forEach.call(document.querySelectorAll('#stats .stat'),function(e,i){e.onclick=function(){statKlik(i);};e.insertAdjacentHTML('beforeend','<div class="go2">'+hint[i]+'</div>');});
   var n=d.pengumuman&&d.pengumuman[0];
   document.getElementById('notice').innerHTML=n?'<div class="notice"><b>📢 Pengumuman dari PM</b>'+esc(n.pesan)+'<br><small>'+esc(n.waktu)+'</small></div>':'';
   render();
@@ -522,6 +541,40 @@ function tampil(){
   if(dk&&document.getElementById('mDetail').classList.contains('on')&&ITEMS[dk])bukaDetail(dk,true);
   renderTim();
   if(CHAT_PARAM&&PROFIL){var cp=CHAT_PARAM;CHAT_PARAM=null;setTimeout(function(){bukaChat(cp);},50);}
+}
+function statKlik(i){
+  var tab='laporan';
+  if(KAT==='FIN')FILTER_F=['persiapan','sedang','selesai','nota'][i];
+  else if(i===0)FILTER_L='terbuka';
+  else if(i===1)FILTER_L='urgent';
+  else if(i===2){if(KAT==='GA')FILTER_L='selesai';else{tab='pekerjaan';FILTER_P='selesai';}}
+  else{bukaDiagram();return;}
+  pilihTab(tab);
+  var t=document.querySelector('.tabs'); if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+}
+var WARNA_ST={'SELESAI':'#22C55E','DIPERIKSA PM':'#A855F7','ON PROGRESS':'#F59E0B','TERJADWAL':'#3B82F6','PERLU CEK':'#FB923C','BARU':'#EF4444'};
+function bukaDiagram(){
+  var items=KAT==='GA'?gaB().map(itemDariGA):kerjaB();
+  var tot=items.length, sel=items.filter(function(x){return x.status==='SELESAI';}).length, sisa=tot-sel;
+  var pct=tot?Math.round(sel/tot*100):0, pSisa=tot?100-pct:0;
+  var namaKat={SPPG:'SPPG',UMUM:'UMUM',GA:'GENERAL AFFAIR'}[KAT]||KAT, bln=FILTER_B==='semua'?'Semua bulan':namaBulan(FILTER_B);
+  var h='<div class="dhead"><div><div class="loc">'+esc(namaKat)+' · '+esc(bln)+'</div><div class="title">📊 Diagram Progres Penyelesaian</div></div><button class="x" onclick="tutup(\'mDiag\')">✕</button></div>';
+  if(!tot){document.getElementById('diagIsi').innerHTML=h+'<div class="empty">Belum ada pekerjaan untuk ditampilkan.</div>';document.getElementById('mDiag').classList.add('on');return;}
+  h+='<div class="donut" style="background:conic-gradient(#22C55E 0 '+pct+'%,#F59E0B '+pct+'% 100%)"><div><b>'+pct+'%</b><small>sudah selesai</small></div></div>';
+  h+='<div class="lg"><span><i style="background:#22C55E"></i><b>'+pct+'%</b> selesai ('+sel+' pekerjaan)</span><span><i style="background:#F59E0B"></i><b>'+pSisa+'%</b> belum selesai ('+sisa+' pekerjaan)</span></div>';
+  var st={}; items.forEach(function(x){var k=WARNA_ST[x.status]?x.status:'LAINNYA';st[k]=(st[k]||0)+1;});
+  var urut=['SELESAI','DIPERIKSA PM','ON PROGRESS','TERJADWAL','PERLU CEK','BARU','LAINNYA'].filter(function(k){return st[k];});
+  h+='<div class="sec"><h4>Rincian status</h4><div class="sbar">'+urut.map(function(k){return '<div title="'+k+'" style="width:'+(st[k]/tot*100)+'%;background:'+(WARNA_ST[k]||'#94A3B8')+'"></div>';}).join('')+'</div>'+
+     '<div class="lg" style="justify-content:flex-start">'+urut.map(function(k){return '<span><i style="background:'+(WARNA_ST[k]||'#94A3B8')+'"></i>'+k+': <b>'+st[k]+'</b> ('+Math.round(st[k]/tot*100)+'%)</span>';}).join('')+'</div></div>';
+  var g={}, o=[];
+  items.forEach(function(x){var l=singkat(x.lokasi)||'-';if(!g[l]){g[l]={t:0,s:0};o.push(l);}g[l].t++;if(x.status==='SELESAI')g[l].s++;});
+  o.sort(function(a,b){return (g[a].s/g[a].t)-(g[b].s/g[b].t)||g[b].t-g[a].t;});
+  h+='<div class="sec"><h4>Per '+(KAT==='GA'?'lokasi tujuan':'lokasi')+' (yang paling tertinggal di atas)</h4>'+o.map(function(l){
+    var p=Math.round(g[l].s/g[l].t*100);
+    return '<div class="lrow"><div class="t"><b>'+esc(l)+'</b><span>'+g[l].s+'/'+g[l].t+' selesai · <b style="color:'+(p===100?'var(--green)':'#B45309')+'">'+p+'%</b>'+(p<100?' · sisa '+(100-p)+'%':'')+'</span></div><div class="bar sbar" style="margin:5px 0 0;height:10px"><div style="width:'+p+'%;background:#22C55E"></div><div style="width:'+(100-p)+'%;background:#F59E0B"></div></div></div>';
+  }).join('')+'</div>';
+  h+='<button class="btn gray" onclick="tutup(\'mDiag\');statKlik(2)">Lihat daftar pekerjaan selesai</button>';
+  document.getElementById('diagIsi').innerHTML=h; document.getElementById('mDiag').classList.add('on');
 }
 function setKat(k){KAT=k;ls('sbi_kat',k);FILTER_L='terbuka';tampil();window.scrollTo(0,0);}
 function renderBulan(){
