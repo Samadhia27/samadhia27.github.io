@@ -359,10 +359,10 @@ var DEV = ls('sbi_dev'); if(!DEV){DEV='d'+Date.now().toString(36)+Math.random().
 (async function(){
   try{
     var q=new URLSearchParams(location.search).get('pm'); if(!q)return;
-    if(q==='off'){ls('sbi_pm',null);MODE_PM=false;}
+    if(q==='off'){ls('sbi_pm',null);ls('sbi_pmk',null);MODE_PM=false;}
     else{
       var h=[].slice.call(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(q)))).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-      if(h===PM_HASH){ls('sbi_pm','1');MODE_PM=true;}
+      if(h===PM_HASH){ls('sbi_pm','1');ls('sbi_pmk',q);MODE_PM=true;if(document.getElementById('gate').classList.contains('on'))tampilGate(EDIT_PROFIL);}
     }
     history.replaceState(null,'',location.pathname);
     if(DATA)tampil();
@@ -802,12 +802,13 @@ function tampilGate(edit){
   EDIT_PROFIL=!!edit; FOTO_PROFIL=null;
   var g=document.getElementById('gate'), av=document.getElementById('gAv');
   document.getElementById('gJudul').textContent=edit?'Ubah Profil':(LAMA?'Aplikasi Telah Diperbarui':'Daftar Pengguna');
-  document.getElementById('gIntro').innerHTML=edit?'Ganti foto, nama, atau jabatan Anda.':(LAMA?'Sebelum lanjut, lengkapi <b>nama, jabatan, dan foto</b> Anda. Foto dan nama akan tampil di komentar dan penilaian.':'Selamat datang! Isi <b>nama, jabatan, foto</b>, dan <b>kode akses dari Project Manager</b> untuk masuk.');
-  document.getElementById('gKodeBox').style.display=(edit||LAMA)?'none':'';
+  var pmk=!!ls('sbi_pmk');
+  document.getElementById('gIntro').innerHTML=(!edit&&pmk)?'Mode <b>Project Manager</b>: tidak perlu kode akses. Isi <b>nama, jabatan, dan foto</b> Anda.':edit?'Ganti foto, nama, atau jabatan Anda.':(LAMA?'Sebelum lanjut, lengkapi <b>nama, jabatan, dan foto</b> Anda. Foto dan nama akan tampil di komentar dan penilaian.':'Selamat datang! Isi <b>nama, jabatan, foto</b>, dan <b>kode akses dari Project Manager</b> untuk masuk.');
+  document.getElementById('gKodeBox').style.display=(edit||LAMA||pmk)?'none':'';
   document.getElementById('gBatal').style.display=edit?'':'none';
   document.getElementById('gKirim').textContent=edit?'Simpan Profil':'Masuk ke SAMADHIA ZONE';
   document.getElementById('gNama').value=PROFIL?PROFIL.nama:(ls('sbi_nama')||'');
-  document.getElementById('gJab').value=PROFIL?PROFIL.jabatan:'';
+  document.getElementById('gJab').value=PROFIL?PROFIL.jabatan:(pmk?'Project Manager':'');
   document.getElementById('gKode').value=''; document.getElementById('gMsg').textContent=''; document.getElementById('gKirim').disabled=false;
   document.getElementById('gFoto').value='';
   if(PROFIL&&PROFIL.foto){av.style.backgroundImage='url('+thumb(PROFIL.foto,400)+')';av.classList.add('ada');}else{av.style.backgroundImage='';av.classList.remove('ada');}
@@ -832,11 +833,11 @@ async function kirimProfil(){
   if(!FOTO_PROFIL&&!(EDIT_PROFIL&&PROFIL&&PROFIL.foto)){msg.textContent='Upload foto profil dulu (ketuk lingkaran).';return;}
   if(!nama){msg.textContent='Isi nama Anda.';return;}
   if(!jab){msg.textContent='Isi jabatan Anda.';return;}
-  if(!EDIT_PROFIL&&!LAMA&&!kode){msg.textContent='Isi kode akses dari Project Manager.';return;}
+  if(!EDIT_PROFIL&&!LAMA&&!ls('sbi_pmk')&&!kode){msg.textContent='Isi kode akses dari Project Manager.';return;}
   btn.disabled=true; msg.textContent='Menyimpan...';
   try{
     var foto=FOTO_PROFIL;
-    var r=await kirim({action:'daftar',perangkat:DEV,nama:nama,jabatan:jab,kode:kode,lama:LAMA,foto:foto,fotoLama:(!foto&&PROFIL)?PROFIL.foto:''});
+    var r=await kirim({action:'daftar',perangkat:DEV,nama:nama,jabatan:jab,kode:kode,pmKey:ls('sbi_pmk')||'',lama:LAMA,foto:foto,fotoLama:(!foto&&PROFIL)?PROFIL.foto:''});
     if(!r.ok){msg.textContent=r.pesan||'Gagal menyimpan';btn.disabled=false;return;}
     PROFIL={nama:r.nama,jabatan:r.jabatan,foto:r.foto}; ls('sbi_profil',JSON.stringify(PROFIL)); ls('sbi_nama',r.nama); LAMA=false;
     document.getElementById('gate').classList.remove('on'); document.body.style.overflow='';
