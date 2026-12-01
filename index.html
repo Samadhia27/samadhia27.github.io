@@ -81,6 +81,27 @@
   .btn{display:block;width:100%;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:700;color:#fff;background:var(--blue);margin-top:6px}
   .btn.green{background:#16A34A}
   .ok{font-size:12px;color:var(--green);font-weight:600}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:42px;height:42px;border-radius:50%;background:#fff;flex:none}
+  .b-DIPERIKSA{background:#F3E8FF;color:#6B21A8}
+  .spv{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:11px;padding:2px 8px;border-radius:6px}
+  .fotos{display:flex;gap:8px;margin-top:8px}
+  .fotos a{flex:1;text-decoration:none;color:var(--muted);font-size:10px;text-align:center;font-weight:700}
+  .fotos img{width:100%;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:2px;background:var(--bg)}
+  .btn-up{margin-top:10px;width:100%;border:1px dashed var(--blue);background:#EEF2FF;color:var(--blue);border-radius:10px;padding:9px;font-weight:700;font-size:13px}
+  .modal{position:fixed;inset:0;background:rgba(14,23,41,.55);display:none;align-items:flex-end;z-index:20}
+  .modal.on{display:flex}
+  .sheet{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+  .sheet h3{font-size:16px;margin-bottom:4px}
+  .sheet label{display:block;font-size:12px;font-weight:700;margin:12px 0 4px}
+  .sheet input[type=text],.sheet input[type=password],.sheet textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;font-size:14px;font-family:inherit}
+  .sheet textarea{min-height:70px}
+  .prev{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:6px;display:none}
+  .btn.gray{background:#E2E8F0;color:var(--text)}
+  .msg{font-size:12px;margin-top:8px;font-weight:600}
+  .bulan{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+  .bulan b{font-size:13px}
+  .bulan select{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px;background:#fff;font-weight:700;color:var(--blue)}
   .loading{text-align:center;color:var(--muted);padding:40px}
 </style>
 </head>
@@ -99,6 +120,7 @@
 <main>
   <div id="setup"></div>
   <div id="notice"></div>
+  <div class="bulan"><b>📅 Bulan</b><select id="pilihBulan" onchange="setFB(this.value)"></select></div>
   <div class="stats" id="stats"></div>
 
   <div class="tabs">
@@ -110,9 +132,43 @@
   <div id="isi"><div class="loading">Memuat data...</div></div>
 </main>
 
+<div class="modal" id="modal" onclick="if(event.target===this)tutupUpload()"><div class="sheet">
+  <h3>📷 Upload Progres Pekerjaan</h3><div class="det" id="upJudul"></div>
+  <label>Nama SPV</label><input type="text" id="upNama">
+  <div id="upPinBox" style="display:none"><label>PIN Tim</label><input type="password" id="upPin" inputmode="numeric"></div>
+  <label>Foto BEFORE (sebelum)</label><input type="file" id="upBefore" accept="image/*" onchange="preview(this)"><img class="prev" id="upBeforeP">
+  <label>Foto AFTER (sesudah)</label><input type="file" id="upAfter" accept="image/*" onchange="preview(this)"><img class="prev" id="upAfterP">
+  <label>Catatan</label><textarea id="upCatatan" placeholder="Contoh: saluran sudah dibersihkan, air mengalir lancar"></textarea>
+  <div class="msg" id="upMsg"></div>
+  <button class="btn" id="upKirim" onclick="kirimUpload()">Kirim ke PM</button>
+  <button class="btn gray" onclick="tutupUpload()">Batal</button>
+  <p class="det" style="margin-top:8px">Setelah dikirim, status berubah menjadi <b>DIPERIKSA PM</b>. Status SELESAI diputuskan oleh PM.</p>
+</div></div>
+
 <script>
 var API_URL = 'https://script.google.com/macros/s/AKfycbzSTOgYSuGE3_Z_48FNNlKh3LDQtDiuW-2yMLyCsdWbYJUIlkQVyIzVGwoTJWJjDKVQlw/exec';
 var ONESIGNAL_APP_ID = '927a1954-718d-46a2-abe4-cd197b9ead42';
+var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var FILTER_B = (function(){try{return localStorage.getItem('sbi_bulan')||'semua';}catch(e){return 'semua';}})();
+function kunciBulan(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+('0'+m[2]).slice(-2):'';}
+function namaBulan(k){var p=k.split('-');return BULAN[+p[1]-1]+' '+p[0];}
+function blnL(x){return kunciBulan(x.tanggal);}
+function blnP(x){return kunciBulan(x.tglLapor)||kunciBulan(x.target);}
+function cocok(k){return FILTER_B==='semua'||k===FILTER_B;}
+function setFB(v){FILTER_B=v;try{localStorage.setItem('sbi_bulan',v);}catch(e){}tampil();}
+function laporanB(){return DATA.laporan.filter(function(x){return cocok(blnL(x));});}
+function kerjaB(){
+  var a=DATA.pekerjaan.filter(function(x){return cocok(blnP(x));}).map(function(x){return {lokasi:x.lokasi,uraian:x.uraian,volume:x.volume,teknisi:x.teknisi,target:x.target,status:x.status,keterangan:x.keterangan};});
+  var b=laporanB().map(function(x){return {lokasi:x.lokasi,uraian:x.masalah,volume:x.pekerjaan,teknisi:x.teknisi,target:x.target,status:x.status,keterangan:x.tindak,spv:x.spv};});
+  return a.concat(b);
+}
+function renderBulan(){
+  var set={};DATA.pekerjaan.forEach(function(x){var k=blnP(x);if(k)set[k]=1;});DATA.laporan.forEach(function(x){var k=blnL(x);if(k)set[k]=1;});
+  var keys=Object.keys(set).sort().reverse();
+  if(FILTER_B!=='semua'&&!set[FILTER_B])FILTER_B='semua';
+  document.getElementById('pilihBulan').innerHTML='<option value="semua">Semua bulan</option>'+keys.map(function(k){return '<option value="'+k+'"'+(k===FILTER_B?' selected':'')+'>'+namaBulan(k)+'</option>';}).join('');
+  document.getElementById('pilihBulan').value=FILTER_B;
+}
 var DATA = null, TAB = 'laporan', FILTER_L = 'terbuka', FILTER_P = 'semua';
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -136,7 +192,8 @@ function tampil(){
   var d=DATA;
   document.getElementById('upd').textContent='Diperbarui '+d.diperbarui+' WIB';
 
-  var p=d.pekerjaan, l=d.laporan;
+  renderBulan();
+  var p=kerjaB(), l=laporanB();
   var pSelesai=p.filter(function(x){return x.status==='SELESAI';}).length;
   var lTerbuka=l.filter(function(x){return x.status!=='SELESAI';});
   var urgent=lTerbuka.filter(function(x){return x.prioritas==='URGENT';}).length;
@@ -179,17 +236,18 @@ function setFL(v){FILTER_L=v;render();}
 function setFP(v){FILTER_P=v;render();}
 
 function htmlLaporan(){
-  var l=DATA.laporan.slice();
+  var l=laporanB();
   var f=l.filter(function(x){
     if(FILTER_L==='terbuka')return x.status!=='SELESAI';
     if(FILTER_L==='urgent')return x.prioritas==='URGENT'&&x.status!=='SELESAI';
+    if(FILTER_L==='diperiksa')return x.status==='DIPERIKSA PM';
     if(FILTER_L==='selesai')return x.status==='SELESAI';
     return true;
   });
   var urut={URGENT:0,TINGGI:1,NORMAL:2};
   f.sort(function(a,b){return (urut[a.prioritas]!=null?urut[a.prioritas]:3)-(urut[b.prioritas]!=null?urut[b.prioritas]:3);});
 
-  var h=chips([['terbuka','Belum selesai'],['urgent','🚨 Urgent'],['selesai','✅ Selesai'],['semua','Semua']],FILTER_L,'setFL');
+  var h=chips([['terbuka','Belum selesai'],['urgent','🚨 Urgent'],['diperiksa','📷 Diperiksa PM'],['selesai','✅ Selesai'],['semua','Semua']],FILTER_L,'setFL');
   if(!f.length)return h+'<div class="empty">Tidak ada laporan di kategori ini.</div>';
   return h+f.map(function(x){
     var b='<div class="badges">'+(x.prioritas==='URGENT'?'<span class="badge b-URGENT">URGENT</span>':'')+badge(x.status)+'</div>';
@@ -198,16 +256,18 @@ function htmlLaporan(){
       '<div class="title">'+esc(x.masalah)+'</div></div>'+b+'</div>'+
       (kosong(x.pekerjaan)?'':'<div class="det"><b>Perlu:</b> '+esc(x.pekerjaan)+'</div>')+
       (kosong(x.keterangan)?'':'<div class="det"><b>Ket:</b> '+esc(x.keterangan)+'</div>')+
-      (kosong(x.pic)?'':'<div class="det"><b>PIC:</b> '+esc(x.pic)+'</div>')+
+      (kosong(x.spv)?'':'<div class="det" style="margin-top:6px"><b>SPV:</b> <span class="spv">'+esc(x.spv)+'</span></div>')+
+      (kosong(x.teknisi)?'':'<div class="det"><b>Teknisi:</b> '+esc(x.teknisi)+'</div>')+
       (kosong(x.target)?'':'<div class="det"><b>Target:</b> '+esc(x.target)+'</div>')+
       (kosong(x.tindak)?'':'<div class="det"><b>Tindak lanjut:</b> '+esc(x.tindak)+'</div>')+
       (kosong(x.pelapor)?'':'<div class="det">Pelapor: '+esc(x.pelapor)+'</div>')+
+      htmlFoto(x)+(x.status!=='SELESAI'?'<button class="btn-up" onclick="bukaUpload('+x.row+')">📷 Upload Progres (SPV)</button>':'')+
     '</div>';
   }).join('');
 }
 
 function htmlPekerjaan(){
-  var p=DATA.pekerjaan, grup={}, urutan=[];
+  var p=kerjaB(), grup={}, urutan=[];
   p.forEach(function(x){if(!grup[x.lokasi]){grup[x.lokasi]=[];urutan.push(x.lokasi);}grup[x.lokasi].push(x);});
   var h=chips([['semua','Semua'],['selesai','✅ Selesai'],['belum','⏳ Belum selesai']],FILTER_P,'setFP');
   var isi=urutan.map(function(lok){
@@ -228,6 +288,7 @@ function htmlPekerjaan(){
         return '<div class="item"><div class="ic">'+(ok?'✅':'⏳')+'</div><div style="flex:1">'+
           '<div class="row"><div class="t">'+esc(x.uraian)+'</div>'+badge(x.status)+'</div>'+
           '<div class="s">'+esc(x.volume)+(kosong(x.teknisi)?'':' · '+esc(x.teknisi))+(kosong(x.target)?'':' · '+esc(x.target))+'</div>'+
+          (kosong(x.spv)?'':'<div class="s">SPV: <span class="spv">'+esc(x.spv)+'</span></div>')+
           (kosong(x.keterangan)?'':'<div class="s">'+esc(x.keterangan)+'</div>')+
         '</div></div>';
       }).join('')+'</div>';
@@ -246,12 +307,67 @@ function htmlCatatan(){
       '<p style="margin-top:6px">'+badge('PERLU CEK')+' Perlu dicek ke lokasi</p>'+
       '<p style="margin-top:6px">'+badge('TERJADWAL')+' Sudah ada jadwal eksekusi</p>'+
       '<p style="margin-top:6px">'+badge('ON PROGRESS')+' Sedang dikerjakan</p>'+
-      '<p style="margin-top:6px">'+badge('SELESAI')+' Sudah selesai 100%</p>'+
+      '<p style="margin-top:6px">'+badge('DIPERIKSA PM')+' Foto progres sudah diupload SPV, menunggu PM</p>'+
+      '<p style="margin-top:6px">'+badge('SELESAI')+' Sudah selesai 100% (diputuskan PM)</p>'+
       '<p style="margin-top:10px"><span class="badge b-URGENT">URGENT</span> Harus segera dieksekusi</p></div>'+
     '<div class="card note"><h3>📢 Pengumuman terakhir</h3>'+
       (p.length?p.map(function(x){return '<p style="margin-bottom:8px">'+esc(x.pesan)+'<br><span style="font-size:11px;color:var(--muted)">'+esc(x.waktu)+'</span></p>';}).join(''):'<p style="color:var(--muted)">Belum ada pengumuman.</p>')+
     '</div>'+
     '<div class="card note"><p style="font-size:12px;color:var(--muted)">Data diambil langsung dari laporan PM (Firlana Adhitya I). Tekan ⟳ Muat untuk data terbaru. Aplikasi juga memperbarui sendiri setiap 2 menit saat dibuka.</p></div>';
+}
+
+/* ---------- Foto progres (SPV) ---------- */
+function fotoUrl(id){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w600';}
+function htmlFoto(x){
+  var h='';
+  if(x.fotoBefore||x.fotoAfter){
+    h+='<div class="fotos">';
+    if(x.fotoBefore)h+='<a href="https://drive.google.com/file/d/'+x.fotoBefore+'/view" target="_blank"><img src="'+fotoUrl(x.fotoBefore)+'" loading="lazy">BEFORE</a>';
+    if(x.fotoAfter)h+='<a href="https://drive.google.com/file/d/'+x.fotoAfter+'/view" target="_blank"><img src="'+fotoUrl(x.fotoAfter)+'" loading="lazy">AFTER</a>';
+    h+='</div>';
+  }
+  if(!kosong(x.catatanSpv))h+='<div class="det"><b>Catatan SPV:</b> '+esc(x.catatanSpv)+'</div>';
+  if(!kosong(x.diupload))h+='<div class="det">Diupload: '+esc(x.diupload)+'</div>';
+  return h;
+}
+var UP=null;
+function bukaUpload(row){
+  UP=DATA.laporan.filter(function(x){return x.row===row;})[0]; if(!UP)return;
+  document.getElementById('upJudul').textContent=singkat(UP.lokasi)+' · '+UP.masalah;
+  var nm='';try{nm=localStorage.getItem('sbi_nama')||'';}catch(e){}
+  document.getElementById('upNama').value=nm||(kosong(UP.spv)?'':UP.spv);
+  document.getElementById('upPinBox').style.display=DATA.pinWajib?'block':'none';
+  ['upBefore','upAfter'].forEach(function(id){document.getElementById(id).value='';var p=document.getElementById(id+'P');p.style.display='none';p.removeAttribute('src');});
+  document.getElementById('upCatatan').value='';
+  document.getElementById('upMsg').textContent='';
+  document.getElementById('upKirim').disabled=false;
+  document.getElementById('modal').classList.add('on');
+}
+function tutupUpload(){document.getElementById('modal').classList.remove('on');}
+function preview(inp){var p=document.getElementById(inp.id+'P');if(inp.files[0]){p.src=URL.createObjectURL(inp.files[0]);p.style.display='block';}}
+function kompres(file){
+  return new Promise(function(res,rej){
+    if(!file)return res(null);
+    var img=new Image();
+    img.onload=function(){var m=1280,w=img.width,h=img.height,s=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res({type:'image/jpeg',data:c.toDataURL('image/jpeg',0.75).split(',')[1]});};
+    img.onerror=function(){rej('Foto tidak bisa dibaca');};
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function kirimUpload(){
+  var msg=document.getElementById('upMsg'), btn=document.getElementById('upKirim');
+  var fb=document.getElementById('upBefore').files[0], fa=document.getElementById('upAfter').files[0];
+  var nama=document.getElementById('upNama').value.trim();
+  if(!fb&&!fa){msg.textContent='Pilih minimal 1 foto (before atau after).';return;}
+  if(!nama){msg.textContent='Isi nama SPV.';return;}
+  btn.disabled=true; msg.textContent='Mengunggah foto... mohon tunggu';
+  try{
+    try{localStorage.setItem('sbi_nama',nama);}catch(e){}
+    var body={action:'upload',row:UP.row,masalah:UP.masalah,nama:nama,catatan:document.getElementById('upCatatan').value.trim(),pin:document.getElementById('upPin').value,before:await kompres(fb),after:await kompres(fa)};
+    var r=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();});
+    if(r.ok){msg.textContent='✅ Terkirim. Status: DIPERIKSA PM';setTimeout(function(){tutupUpload();muat();},1200);}
+    else{msg.textContent='Gagal: '+r.pesan;btn.disabled=false;}
+  }catch(e){msg.textContent='Gagal mengirim: '+e;btn.disabled=false;}
 }
 
 /* ---------- Install & notifikasi ---------- */
