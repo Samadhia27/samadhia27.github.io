@@ -210,6 +210,9 @@
   .fseg div{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:9px 4px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
   .fseg div.on.p{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
   .fseg div.on.s{background:#DBEAFE;border-color:#3B82F6;color:#1E40AF}
+  .fseg div.on.d{background:#DCFCE7;border-color:#22C55E;color:#166534}
+  .fspv{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
+  .dlk{display:inline-block;margin:6px 6px 0 0;font-size:11px;font-weight:700;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:4px 8px;text-decoration:none}
   .fl{margin-top:6px}
   .fl div{font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)}
   .nota{border-top:1px dashed #BFDBFE;padding-top:6px;margin-top:6px;font-size:12px}
@@ -294,7 +297,7 @@
 <div class="modal" id="mNota" onclick="if(event.target===this)tutup('mNota')"><div class="sheet">
   <h3>🧾 Upload Foto Nota Belanja</h3><div class="det" id="ntJudul"></div>
   <label>Diupload oleh</label><input type="text" id="ntNama">
-  <label>Foto nota (bisa beberapa, maks. 6)</label><input type="file" id="ntFoto" accept="image/*" multiple onchange="prevNota(this)"><div class="prevs" id="ntPrev"></div>
+  <label>Foto nota (bisa beberapa, maks. 20)</label><input type="file" id="ntFoto" accept="image/*" multiple onchange="prevNota(this)"><div class="prevs" id="ntPrev"></div>
   <label>Total nominal (Rp)</label><input type="text" id="ntNominal" inputmode="numeric" placeholder="Contoh: 250.000" oninput="fmtRp(this)">
   <label>Keterangan (toko / barang)</label><textarea id="ntKet" placeholder="Contoh: TB Jaya – pipa PVC 4 inch, lem, sambungan"></textarea>
   <div class="msg" id="ntMsg"></div>
@@ -480,11 +483,11 @@ function tampil(){
   var urg=lT.filter(function(x){return x.prioritas==='URGENT';}).length;
   var pct=p.length?Math.round(pS/p.length*100):0;
   if(isFin){
-    var fi=finProjects().map(finInfo), fP=fi.filter(function(f){return f.status==='PERSIAPAN';}).length, fTot=fi.reduce(function(a,f){return a+f.total;},0);
+    var fi=finProjects().map(finInfo), fP=fi.filter(function(f){return f.status==='PERSIAPAN';}).length, fD=fi.filter(function(f){return f.status==='SELESAI';}).length, fTot=fi.reduce(function(a,f){return a+f.total;},0);
     document.getElementById('stats').innerHTML=
-      '<div class="stat"><div class="v">'+fi.length+'</div><div class="l">Project</div></div>'+
       '<div class="stat"><div class="v" style="color:#B45309">'+fP+'</div><div class="l">Persiapan</div></div>'+
-      '<div class="stat"><div class="v" style="color:#1E40AF">'+(fi.length-fP)+'</div><div class="l">Sedang dikerjakan</div></div>'+
+      '<div class="stat"><div class="v" style="color:#1E40AF">'+(fi.length-fP-fD)+'</div><div class="l">Sedang dikerjakan</div></div>'+
+      '<div class="stat green"><div class="v">'+fD+'/'+fi.length+'</div><div class="l">Project selesai</div></div>'+
       '<div class="stat green"><div class="v" style="font-size:18px">'+rp(fTot)+'</div><div class="l">Total nota belanja</div></div>';
   }
   if(!isGA&&!isFin)document.getElementById('stats').innerHTML=
@@ -625,14 +628,21 @@ function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
 function tglNum(t){var m=String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?(+m[3])*10000+(+m[2])*100+(+m[1]):0;}
 function finProjects(semua){
   var g={}, order=[];
-  function add(lokasi,tanggal,uraian,status){
+  var spvLok={};
+  function isi(v){v=String(v||'').trim();return v&&v!=='-'&&!/^belum/i.test(v)?v:'';}
+  function add(lokasi,tanggal,uraian,status,spv,site){
     var t=(String(tanggal||'').match(/\d{1,2}\/\d{1,2}\/\d{4}/)||[''])[0]; lokasi=String(lokasi||'').trim();
     if(!lokasi||!t)return;
-    var k=lokasi+'|'+t; if(!g[k]){g[k]={kunci:k,lokasi:lokasi,tanggal:t,items:[]};order.push(k);}
+    var k=lokasi+'|'+t; if(!g[k]){g[k]={kunci:k,lokasi:lokasi,tanggal:t,items:[],spv:'',site:''};order.push(k);}
     g[k].items.push({uraian:uraian,status:status});
+    if(isi(spv))g[k].spv=isi(spv); if(isi(site))g[k].site=isi(site);
   }
   (DATA.pekerjaan||[]).forEach(function(x){add(x.lokasi,x.tglLapor,x.uraian,x.status);});
-  (DATA.laporan||[]).filter(function(x){return (x.kategori||'SPPG')==='SPPG';}).forEach(function(x){add(x.lokasi,x.tanggal,x.masalah,x.status);});
+  (DATA.laporan||[]).filter(function(x){return (x.kategori||'SPPG')==='SPPG';}).forEach(function(x){
+    add(x.lokasi,x.tanggal,x.masalah,x.status,x.spv,x.siteSpv);
+    var L=String(x.lokasi||'').trim(), o=spvLok[L]||(spvLok[L]={spv:'',site:''}); if(isi(x.spv))o.spv=isi(x.spv); if(isi(x.siteSpv))o.site=isi(x.siteSpv);
+  });
+  order.forEach(function(k){var p=g[k], o=spvLok[p.lokasi]||{}; if(!p.spv)p.spv=o.spv||''; if(!p.site)p.site=o.site||'';});
   return order.map(function(k){return g[k];}).filter(function(p){return semua||cocok(kunciBulan(p.tanggal));}).sort(function(a,b){return tglNum(b.tanggal)-tglNum(a.tanggal)||a.lokasi.localeCompare(b.lokasi);});
 }
 function finInfo(p){
@@ -645,24 +655,26 @@ function htmlFinance(){
   var list=FINP.map(function(p,i){return {p:p,i:i,f:finInfo(p)};}).filter(function(x){
     if(FILTER_F==='persiapan')return x.f.status==='PERSIAPAN';
     if(FILTER_F==='sedang')return x.f.status==='SEDANG DIKERJAKAN';
+    if(FILTER_F==='selesai')return x.f.status==='SELESAI';
     if(FILTER_F==='nota')return x.f.nota.length>0;
     if(FILTER_F==='tanpa')return !x.f.nota.length;
     return true;
   });
-  var h=chips([['semua','Semua'],['persiapan','🟡 Persiapan'],['sedang','🔵 Sedang dikerjakan'],['nota','🧾 Ada nota'],['tanpa','Belum ada nota']],FILTER_F,'setFF');
+  var h=chips([['semua','Semua'],['persiapan','🟡 Persiapan'],['sedang','🔵 Sedang dikerjakan'],['selesai','✅ Selesai'],['nota','🧾 Ada nota'],['tanpa','Belum ada nota']],FILTER_F,'setFF');
   h+='<div class="det" style="margin-bottom:8px">Project = SPPG dengan tanggal yang sama dari daftar pekerjaan. Foto nota tersimpan di sheet <b>Nota Finance</b> dan folder Google Drive per project.</div>';
   if(!list.length)return h+'<div class="empty">Tidak ada project di kategori ini.</div>';
   return h+list.map(function(x){
-    var p=x.p, f=x.f, i=x.i, ps=f.status==='PERSIAPAN', media=[];
+    var p=x.p, f=x.f, i=x.i, st=f.status, media=[];
     f.nota.forEach(function(n){n.foto.forEach(function(id){media.push({t:'i',id:id,c:'Nota · '+(n.nama||'')+(n.nominal?' · '+rp(num(n.nominal)):'')});});});
     return '<div class="card">'+
-      '<div class="row"><div><div class="loc">🧾 Finance · '+esc(p.tanggal)+'</div><div class="title">'+esc(p.lokasi)+'</div></div>'+badge(f.status)+'</div>'+
+      '<div class="row"><div><div class="loc">🧾 Finance · '+esc(p.tanggal)+'</div><div class="title">'+esc(p.lokasi)+'</div>'+
+        '<div class="fspv"><span><b style="color:var(--text)">SPV:</b> '+(p.spv?'<span class="spv">'+esc(p.spv)+'</span>':'-')+'</span><span><b style="color:var(--text)">Site SPV:</b> '+(p.site?'<span class="spv">'+esc(p.site)+'</span>':'-')+'</span></div></div>'+badge(f.status)+'</div>'+
       '<div class="det">'+p.items.length+' pekerjaan · <span style="color:var(--blue);font-weight:700;cursor:pointer" onclick="var l=this.parentNode.nextSibling;l.hidden=!l.hidden">lihat daftar ›</span></div>'+
       '<div class="fl" hidden>'+p.items.map(function(it){return '<div>'+(it.status==='SELESAI'?'✅ ':'⏳ ')+esc(it.uraian)+'</div>';}).join('')+'</div>'+
-      '<div class="fseg"><div class="p'+(ps?' on':'')+'" onclick="setFin('+i+',\'PERSIAPAN\')">🟡 Persiapan</div><div class="s'+(!ps?' on':'')+'" onclick="setFin('+i+',\'SEDANG DIKERJAKAN\')">🔵 Sedang dikerjakan</div></div>'+
+      '<div class="fseg"><div class="p'+(st==='PERSIAPAN'?' on':'')+'" onclick="setFin('+i+',\'PERSIAPAN\')">🟡 Persiapan</div><div class="s'+(st==='SEDANG DIKERJAKAN'?' on':'')+'" onclick="setFin('+i+',\'SEDANG DIKERJAKAN\')">🔵 Sedang dikerjakan</div><div class="d'+(st==='SELESAI'?' on':'')+'" onclick="setFin('+i+',\'SELESAI\')">✅ Selesai</div></div>'+
       (f.oleh?'<div class="det">Status diubah oleh '+esc(f.oleh)+(f.waktu?' · '+esc(f.waktu):'')+'</div>':'')+
       '<div class="doc-box"><div class="doc-t">🧾 Nota belanja ('+f.nota.length+')'+(f.total?' · Total '+rp(f.total):'')+'</div>'+
-        (f.nota.length?f.nota.map(function(n){return '<div class="nota"><b>'+esc(n.nama||'-')+'</b>'+(num(n.nominal)?' · '+rp(num(n.nominal)):'')+'<span style="color:var(--muted)"> · '+esc(n.waktu)+'</span>'+(n.ket?'<div>'+esc(n.ket)+'</div>':'')+'</div>';}).join('')+galeri(media):'<div class="det">Belum ada nota.</div>')+
+        (f.nota.length?f.nota.map(function(n){return '<div class="nota"><b>'+esc(n.nama||'-')+'</b>'+(num(n.nominal)?' · '+rp(num(n.nominal)):'')+'<span style="color:var(--muted)"> · '+esc(n.waktu)+'</span>'+(n.ket?'<div>'+esc(n.ket)+'</div>':'')+n.foto.map(function(id,j){return '<a class="dlk" href="https://drive.google.com/uc?export=download&id='+esc(id)+'" target="_blank" rel="noopener">⬇️ Nota '+(j+1)+'</a>';}).join('')+'</div>';}).join('')+galeri(media):'<div class="det">Belum ada nota.</div>')+
       '</div>'+
       '<button class="btn-up" onclick="bukaNota('+i+')">🧾 Upload Foto Nota Belanja</button>'+
       (f.folder?'<a class="btn-dl" href="'+esc(f.folder)+'" target="_blank" rel="noopener">⬇️ Download semua nota (folder Google Drive)</a>':'')+
@@ -685,17 +697,26 @@ function bukaNota(i){
   document.getElementById('ntPrev').innerHTML=''; document.getElementById('ntMsg').textContent=''; document.getElementById('ntKirim').disabled=false;
   document.getElementById('mNota').classList.add('on');
 }
+function kompresNota(file){
+  return new Promise(function(res,rej){
+    var img=new Image();
+    img.onload=function(){var m=1400,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res({type:'image/jpeg',data:c.toDataURL('image/jpeg',0.72).split(',')[1]});};
+    img.onerror=function(){rej('Foto nota tidak bisa dibaca');};
+    img.src=URL.createObjectURL(file);
+  });
+}
 function prevNota(inp){document.getElementById('ntPrev').innerHTML=[].slice.call(inp.files).map(function(f){return '<img src="'+URL.createObjectURL(f)+'">';}).join('');}
 function fmtRp(inp){var n=num(inp.value);inp.value=n?n.toLocaleString('id-ID'):'';}
 async function kirimNota(){
   var msg=document.getElementById('ntMsg'), btn=document.getElementById('ntKirim'), files=[].slice.call(document.getElementById('ntFoto').files);
   var nama=document.getElementById('ntNama').value.trim();
   if(!files.length){msg.textContent='Pilih minimal 1 foto nota.';return;}
-  if(files.length>6){msg.textContent='Maksimal 6 foto sekali kirim.';return;}
+  if(files.length>20){msg.textContent='Maksimal 20 foto nota sekali kirim ('+files.length+' dipilih).';return;}
   if(!nama){msg.textContent='Isi nama pengupload.';return;}
   btn.disabled=true; msg.textContent='Mengunggah '+files.length+' foto nota... mohon tunggu';
   try{
-    var fotos=[]; for(var i=0;i<files.length;i++)fotos.push(await kompres(files[i]));
+    var fotos=[]; for(var i=0;i<files.length;i++){msg.textContent='Menyiapkan foto '+(i+1)+' dari '+files.length+'...';fotos.push(await kompresNota(files[i]));}
+    msg.textContent='Mengunggah '+files.length+' foto nota... mohon tunggu (bisa 1–2 menit)';
     var r=await kirim({action:'finNota',lokasi:NT.lokasi,tanggal:NT.tanggal,nama:nama,nominal:num(document.getElementById('ntNominal').value),keterangan:document.getElementById('ntKet').value.trim(),fotos:fotos});
     if(r.ok){msg.textContent='✅ '+r.jumlah+' foto nota terkirim ke Finance';setTimeout(function(){tutup('mNota');muat();},1200);}
     else{msg.textContent='Gagal: '+r.pesan;btn.disabled=false;}
@@ -734,7 +755,7 @@ function htmlCatatan(){
     '<div class="card note"><h3>📲 Pasang aplikasi</h3><p><b>Android (Chrome):</b> tombol <i>Install</i> atau menu ⋮ → <i>Instal aplikasi</i>.</p><p><b>iPhone (Safari):</b> Bagikan → <i>Add to Home Screen</i>.</p></div>'+
     '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5. Ketik <b>@nama</b> di komentar untuk menyebut SPV.</p></div>'+
     '<div class="card note"><h3>💬 Chat tim</h3><p>Foto anggota tim ada di bagian atas. Titik <b style="color:#16A34A">hijau</b> = sedang online. Ketuk foto untuk chat pribadi: kirim teks, foto, video, dan stiker.</p></div>'+
-    '<div class="card note"><h3>🧾 Finance</h3><p>Pilih <b>FINANCE</b> untuk melihat project per SPPG & tanggal, ubah status (Persiapan / Sedang dikerjakan), dan upload foto nota belanja. Tim finance bisa download nota per foto atau satu folder.</p></div>'+
+    '<div class="card note"><h3>🧾 Finance</h3><p>Pilih <b>FINANCE</b> untuk melihat project per SPPG & tanggal, ubah status (Persiapan / Sedang dikerjakan / Selesai), dan upload foto nota belanja (maks. 20 sekali kirim). Tim finance bisa download nota per foto (tombol ⬇️ Nota) atau satu folder.</p></div>'+
     '<div class="card note"><h3>🏷️ Arti status</h3>'+
       ['BARU|Laporan baru, belum ditangani','PERLU CEK|Perlu dicek ke lokasi','TERJADWAL|Sudah ada jadwal eksekusi','ON PROGRESS|Sedang dikerjakan','DIPERIKSA PM|Progres sudah diupload SPV, menunggu PM','SELESAI|Selesai 100% (diputuskan PM)'].map(function(s){var p2=s.split('|');return '<p style="margin-top:6px">'+badge(p2[0])+' '+p2[1]+'</p>';}).join('')+'</div>'+
     '<div class="card note"><h3>📢 Pengumuman terakhir</h3>'+(p.length?p.map(function(x){return '<p style="margin-bottom:8px">'+esc(x.pesan)+'<br><span style="font-size:11px;color:var(--muted)">'+esc(x.waktu)+'</span></p>';}).join(''):'<p style="color:var(--muted)">Belum ada pengumuman.</p>')+'</div>';
