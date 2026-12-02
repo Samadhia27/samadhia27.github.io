@@ -1211,7 +1211,7 @@ function selesai(menang){
   const tmA=ME.team===0?PARTY.a:PARTY.b,tmB=ME.team===0?PARTY.b:PARTY.a;
   const sub=menang==null?'Permainan dihentikan':MODE==='party'?(menang?'TIM '+tmA+' MENANG!':'TIM '+tmB+' MENANG'):(MODE==='duel'?(menang?'Kamu juara duel!':'Lawanmu lebih kuat kali ini'):(menang?'Raja Panci Gosong telah dikalahkan!':'Pasukan Kegelapan masih berkuasa'));
   $('endbox').innerHTML='<div class="vic"'+(menang?'':' style="background:linear-gradient(#9ca3af,#374151);-webkit-background-clip:text;background-clip:text"')+'>'+judul+'</div><div style="font-weight:800;margin-top:4px">'+esc(sub)+'</div>'+
-   '<table><tr><th>Pemain</th><th>Kill</th><th>Mati</th></tr>'+rows.map(e=>'<tr><td'+(e===mvp?' class="mvp"':'')+'>'+(e===mvp?'👑 ':'')+esc(e.nama)+(e===mvp?' · KILL TERBANYAK':'')+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td></tr>').join('')+'</table>'+
+   '<table><tr><th>Pemain</th><th>Kill</th><th>Mati</th></tr>'+rows.map(e=>'<tr><td'+(e===mvp&&e.kills?' class="mvp"':'')+'>'+(e===mvp&&e.kills?'👑 ':'')+esc(e.nama)+(e===mvp&&e.kills?' · KILL TERBANYAK':'')+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td></tr>').join('')+'</table>'+
    '<div style="font-size:13px;margin-bottom:12px">⏱ '+Math.floor(GAME.t/60)+' mnt '+Math.floor(GAME.t%60)+' dtk · +'+xp+' XP · Level kamu: '+level()+'</div>'+
    (NET.on?'<button class="btn" style="width:100%" onclick="G.keLobby()">🌐 Kembali ke Lobby Room</button>':'<div style="display:flex;gap:8px"><button class="btn gr" style="flex:1" onclick="G.keMenu()">Menu</button><button class="btn" style="flex:1" onclick="G.mulai()">Main lagi</button></div>');
   show('sEnd');if(menang)confetti();else sfx('die');
