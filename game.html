@@ -696,7 +696,7 @@ function mulaiGame(){
   if(!W.built)buildWorld();
   resetWorld();sebarPickup();parkir();
   const S=W.start;
-  ME=spawnChar(Object.assign({},CH),0,SAVE.nama,{player:true});ME.pos.set(S.x,0,S.z+2);ME.face=Math.PI;
+  ME=spawnChar(Object.assign({},CH),0,SAVE.nama,{player:true,hp:150});ME.pos.set(S.x,0,S.z+2);ME.face=Math.PI;
   CAMS.pitch=.32;
   GAME={t:0,over:false,levelIdx:0,nyawa:3,teamKill:[0,0],feed:[]};
   if(MODE==='solo'){GAME.levelIdx=LVL_PILIH-1;mulaiLevel();}
@@ -790,11 +790,11 @@ function serang(e,aimDir){
     }
     if(e.gun.ammo<=0&&e.player){feed('Peluru habis!');}
   }else{
-    const w=WEAP[e.melee]||WEAP.tinju;e.cd=w.cd*(e.boss?1.6:1);e.atk=1;sfx('swing');
+    const w=WEAP[e.melee]||WEAP.tinju;e.cd=w.cd*(e.boss?1.6:(e.ai?1.7:1));e.atk=1;sfx('swing');const mul=e.player?1.25:(e.boss?1.4:(MODE==='solo'?.45:.8));
     {
-      const f=fwd(e.face),rng=w.rng*(e.boss?2.2:1);
+      const f=fwd(e.face),rng=w.rng*(e.boss?2.2:1)+(e.player?.6:0);
       for(const t of ENT){if(t===e||t.dead||!hostile(e,t))continue;tmpV.subVectors(t.pos,e.pos).setY(0);const d=tmpV.length();
-        if(d<rng+(t.boss?1.2:0)&&tmpV.normalize().dot(f)>.35){damage(t,w.dmg*(e.boss?1.4:1)*(e.player?1.15:1),e);tmpV.multiplyScalar(e.boss?3:1.2);t.pos.add(tmpV);}}
+        if(d<rng+(t.boss?1.2:0)&&tmpV.normalize().dot(f)>.35){damage(t,w.dmg*mul,e);tmpV.multiplyScalar(e.boss?2.5:.5);t.pos.add(tmpV);}}
       const tip=e.pos.clone().add(f.multiplyScalar(rng*.9));for(const b of new Set(cellsAt(tip.x,tip.z,1.5))){if(b.hp!=null&&!b.dead&&tip.x>b.x0-1.5&&tip.x<b.x1+1.5&&tip.z>b.z0-1.5&&tip.z<b.z1+1.5)rusak(b,w.dmg,e);}
     }
   }
