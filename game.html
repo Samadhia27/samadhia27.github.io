@@ -791,12 +791,12 @@ function serang(e,aimDir){
     if(e.gun.ammo<=0&&e.player){feed('Peluru habis!');}
   }else{
     const w=WEAP[e.melee]||WEAP.tinju;e.cd=w.cd*(e.boss?1.6:1);e.atk=1;sfx('swing');
-    setTimeout(()=>{
-      if(e.dead)return;const f=fwd(e.face),rng=w.rng*(e.boss?2.2:1);
+    {
+      const f=fwd(e.face),rng=w.rng*(e.boss?2.2:1);
       for(const t of ENT){if(t===e||t.dead||!hostile(e,t))continue;tmpV.subVectors(t.pos,e.pos).setY(0);const d=tmpV.length();
         if(d<rng+(t.boss?1.2:0)&&tmpV.normalize().dot(f)>.35){damage(t,w.dmg*(e.boss?1.4:1)*(e.player?1.15:1),e);tmpV.multiplyScalar(e.boss?3:1.2);t.pos.add(tmpV);}}
-      const tip=e.pos.clone().add(f.multiplyScalar(rng*.9));for(const b of cellsAt(tip.x,tip.z,1.5)){if(b.hp!=null&&!b.dead&&tip.x>b.x0-1.5&&tip.x<b.x1+1.5&&tip.z>b.z0-1.5&&tip.z<b.z1+1.5)rusak(b,w.dmg,e);}
-    },120);
+      const tip=e.pos.clone().add(f.multiplyScalar(rng*.9));for(const b of new Set(cellsAt(tip.x,tip.z,1.5))){if(b.hp!=null&&!b.dead&&tip.x>b.x0-1.5&&tip.x<b.x1+1.5&&tip.z>b.z0-1.5&&tip.z<b.z1+1.5)rusak(b,w.dmg,e);}
+    }
   }
 }
 function rusak(b,d,from){if(b.dead)return;if(MODE==='party'&&b.base&&((b.idx===5&&from.team===0)||(b.idx===6&&from.team===1)))return;
@@ -934,7 +934,7 @@ function playerUpdate(dt){
   if((K.Space||IN.jump)&&e.pos.y<=0.001){e.vy=6.5;}IN.jump=false;
   e.vy-=18*dt;e.pos.y=Math.max(0,e.pos.y+e.vy*dt);if(e.pos.y<=0)e.vy=0;
   collide(e.pos,.55,e.pos.y);
-  if(IN.atk||mouseDown){const aim=new THREE.Vector3();cam.getWorldDirection(aim);if(e.useGun){e.face=Math.atan2(aim.x,aim.z);}else if(L<.05){e.face=CAMS.yaw;}serang(e,e.useGun?aim:null);updHud();}
+  if(IN.atk||mouseDown){const aim=new THREE.Vector3();cam.getWorldDirection(aim);if(e.useGun){e.face=Math.atan2(aim.x,aim.z);}else{let nt=null,nd=4.2;for(const t of ENT){if(t.dead||!hostile(e,t))continue;const q=t.pos.distanceTo(e.pos)-(t.boss?1.5:0);if(q<nd){nd=q;nt=t;}}if(nt)e.face=Math.atan2(nt.pos.x-e.pos.x,nt.pos.z-e.pos.z);else if(L<.05)e.face=CAMS.yaw;}serang(e,e.useGun?aim:null);updHud();}
   // pickup
   for(const p of PICK){if(!p.on)continue;if(p.p.distanceTo(e.pos)<1.8){p.on=false;W.scene.remove(p.m);sfx('pick');
     const G=GUNS[p.t];if(e.gun&&e.gun.t===p.t)e.gun.ammo+=p.ammo||G.ammo;else e.gun={t:p.t,ammo:p.ammo||G.ammo};e.useGun=true;setWeapon(e.g,p.t);feed('🔫 '+G.n+' didapat!');updHud();}}
@@ -1096,7 +1096,7 @@ $('cName').addEventListener('input',e=>{SAVE.nama=e.target.value.trim()||SAVE.na
 $('gcard').onclick=()=>{sfx('start');G.keChar();};
 $('sOpen').addEventListener('click',()=>{sfx('boom');drawArt();isiHdr();show('sMenu');});
 drawArt();
-window.SWDBG={step(n,dt){dt=dt||33;for(let i=0;i<n;i++)tick(last+dt);},st(){return {me:ME&&{x:ME.pos.x,z:ME.pos.z,hp:ME.hp,veh:!!ME.veh,gun:ME.gun},ent:ENT.length,alive:ENT.filter(e=>!e.dead&&!e.player).length,game:GAME&&{lvl:GAME.levelIdx,sisa:GAME.sisa,over:GAME.over},obj:objTxt};},
+window.SWDBG={step(n,dt){dt=dt||33;for(let i=0;i<n;i++)tick(last+dt);},st(){return {me:ME&&{x:ME.pos.x,z:ME.pos.z,hp:ME.hp,veh:!!ME.veh,gun:ME.gun},ent:ENT.length,alive:ENT.filter(e=>!e.dead&&!e.player).length,hps:ENT.filter(e=>!e.player).map(e=>Math.round(e.hp)+'@'+Math.round(e.pos.distanceTo(ME.pos))).join(' '),game:GAME&&{lvl:GAME.levelIdx,sisa:GAME.sisa,over:GAME.over},obj:objTxt};},
   kill(){ENT.forEach(e=>{if(!e.player&&!e.dead&&e.team!==ME.team)damage(e,9999,ME);});},hancur(){if(GAME&&GAME.target&&!GAME.target.dead)rusak(GAME.target,99999,ME);},
   tp(x,z){ME.pos.set(x,0,z);},key(c,v){K[c]=v;},veh(){let b=null,d=1e9;VEH.forEach(v=>{const q=v.g.position.distanceTo(ME.pos);if(q<d){d=q;b=v;}});ME.pos.copy(b.g.position).add(new THREE.Vector3(3,0,0));aksi();return !!ME.veh;}};
 </script>
