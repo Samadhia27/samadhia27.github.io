@@ -385,7 +385,7 @@
   <label>Info dari (opsional)</label><input type="text" id="lbSumber" list="lbSumberL" placeholder="Contoh: Ka SPPG, Aslap, warga"><datalist id="lbSumberL"><option value="Ka SPPG"><option value="Aslap"><option value="Ahli Gizi"><option value="Akuntan"><option value="Warga"></datalist>
   <div class="lb-ring" id="lbRing"></div>
   <div class="msg" id="lbMsg"></div>
-  <button class="btn" id="lbKirim" style="background:linear-gradient(90deg,#DC2626,#F97316)" onclick="kirimLapor()">🚀 Kirim Laporan ke Tim</button>
+  <button class="btn" id="lbKirim" style="background:linear-gradient(90deg,#DC2626,#F97316)" onclick="kirimLapor()">🚀 Ajukan ke Project Manager</button>
   <button class="btn gray" onclick="tutup('mLapor')">Batal</button>
   <p class="det" style="margin-top:8px">Laporan langsung masuk ke sheet, tampil paling atas dengan tanda 🔥 HOT 🔥, dan semua tim mendapat notifikasi.</p>
 </div></div>
@@ -789,7 +789,7 @@ function htmlLaporan(){
   var urut={URGENT:0,TINGGI:1,NORMAL:2};
   f.sort(function(a,b){return skorBaru(b)-skorBaru(a)||(urut[a.prioritas]!=null?urut[a.prioritas]:3)-(urut[b.prioritas]!=null?urut[b.prioritas]:3)||tglNum(b.tanggal)-tglNum(a.tanggal);});
   var h=chips([['terbuka','Belum selesai'],['baru','🔥 HOT / update'],['urgent','🚨 Urgent'],['foto','🔍 Ada foto masalah'],['diperiksa','📷 Diperiksa PM'],['selesai','✅ Selesai'],['semua','Semua']],FILTER_L,'setFL');
-  h='<button class="btn-lapor" onclick="bukaLapor()">✍️ Tulis Laporan Baru</button>'+h;
+  h='<button class="btn-lapor" onclick="bukaLapor()">✍️ Tulis Laporan Baru - Ajukan</button>'+h;
   if(!laporanAll().length&&KAT==='UMUM')return h+'<div class="empty">Belum ada pekerjaan di <b>Project Umum</b>.<br>Tambahkan di sheet <b>Project Umum</b> (mulai baris 20), nanti otomatis muncul di sini.</div>';
   if(!f.length)return h+'<div class="empty">Tidak ada laporan di kategori ini.</div>';
   return h+f.map(function(x){
@@ -1690,12 +1690,12 @@ async function kirimLapor(){
   if(files.length>6){msg.textContent='Maksimal 6 foto.';return;}
   var dup=laporanAll().filter(function(x){return rapi(x.lokasi).toLowerCase()===lok.toLowerCase()&&rapi(x.masalah).toLowerCase()===mas.toLowerCase();})[0];
   if(dup){msg.textContent='Kendala yang sama sudah dilaporkan ('+dup.tanggal+', status '+dup.status+'). Tambahkan komentar di laporan itu saja.';return;}
-  btn.disabled=true; msg.textContent='Mengirim laporan + '+files.length+' foto'+(fv?' + video':'')+'... mohon tunggu';
+  btn.disabled=true; msg.textContent='Mengajukan laporan + '+files.length+' foto'+(fv?' + video':'')+'... mohon tunggu';
   try{
     var fotos=[]; for(var i=0;i<files.length;i++)fotos.push(await kompres(files[i]));
     var p=PROFIL||{};
     var r=await kirim({action:'laporBaru',kategori:KAT,perangkat:DEV,nama:p.nama||ls('sbi_nama')||'',jabatan:p.jabatan||'',lokasi:lok,area:v('lbArea'),masalah:mas,keterangan:v('lbKet'),pekerjaan:v('lbPerlu'),prioritas:LB_PRI,sumber:v('lbSumber'),fotos:fotos,video:await bacaVideo(fv)});
-    if(r.ok){msg.textContent='✅ Laporan terkirim ke semua tim';FILTER_L='terbuka';setTimeout(function(){tutup('mLapor');muat();},1200);}
+    if(r.ok){msg.textContent='✅ Laporan sudah diajukan ke Project Manager';FILTER_L='terbuka';setTimeout(function(){tutup('mLapor');muat();},1200);}
     else{msg.textContent='Gagal: '+r.pesan;btn.disabled=false;}
   }catch(e){msg.textContent='Gagal mengirim: '+e;btn.disabled=false;}
 }
