@@ -106,6 +106,14 @@
   .prev{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:6px;display:none}
   .prevs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
   .prevs img{width:100%;height:80px;object-fit:cover;border-radius:6px}
+  .btn-lapor{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:13px;margin:2px 0 12px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(90deg,#DC2626,#F97316);box-shadow:0 4px 14px rgba(220,38,38,.25)}
+  .lb-step{font-size:11px;font-weight:800;color:#F97316;letter-spacing:.5px;margin-top:14px}
+  .lb-pri{display:flex;gap:6px}.lb-pri div{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700;color:var(--muted)}
+  .lb-pri div small{display:block;font-weight:500;font-size:10px;margin-top:2px}
+  .lb-pri div.on.U{border-color:#DC2626;color:#DC2626;background:rgba(220,38,38,.07)}.lb-pri div.on.T{border-color:#F59E0B;color:#B45309;background:rgba(245,158,11,.08)}.lb-pri div.on.N{border-color:#2563EB;color:#2563EB;background:rgba(37,99,235,.07)}
+  .lb-oleh{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px}
+  .lb-oleh img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#ddd}
+  .lb-ring{border:1px dashed #F97316;border-radius:10px;padding:10px;margin-top:12px;font-size:12px;line-height:1.55}
   .msg{font-size:12px;margin-top:8px;font-weight:600}
   .hint{font-size:11px;color:var(--muted);margin-top:4px}
   .dhead{position:sticky;top:-16px;background:#fff;margin:-16px -16px 8px;padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start;z-index:2}
@@ -353,6 +361,33 @@
   <div class="msg" id="fmMsg"></div>
   <button class="btn" id="fmKirim" onclick="kirimMasalah()">Kirim Foto ke Tim</button>
   <button class="btn gray" onclick="tutup('mMasalah')">Batal</button>
+</div></div>
+
+<!-- Tulis laporan baru -->
+<div class="modal" id="mLapor" onclick="if(event.target===this)tutup('mLapor')"><div class="sheet">
+  <h3 id="lbH">✍️ Tulis Laporan Baru</h3>
+  <div class="det">Isi singkat dan jelas supaya tim langsung paham kendalanya. Tanda <b>*</b> wajib diisi.</div>
+  <div class="lb-step">1. LOKASI</div>
+  <label id="lbLokL">Nama SPPG *</label><select id="lbLok" onchange="lbLokGanti()"></select>
+  <input type="text" id="lbLokLain" placeholder="Tulis nama lokasi" style="display:none;margin-top:6px">
+  <label>Area / titik kendala</label><input type="text" id="lbArea" placeholder="Contoh: area cuci ompreng, gudang kering, dapur produksi">
+  <div class="lb-step">2. KENDALA</div>
+  <label>Kendala apa? *</label><input type="text" id="lbMasalah" maxlength="120" placeholder="Contoh: Saluran cuci ompreng mampet">
+  <label>Penjelasan</label><textarea id="lbKet" placeholder="Sejak kapan, seberapa parah, dampaknya ke operasional. Contoh: sejak pagi air menggenang, kegiatan cuci terhambat"></textarea>
+  <label>Perlu dikerjakan (kalau sudah tahu)</label><input type="text" id="lbPerlu" placeholder="Contoh: rogoh saluran dan bersihkan bak kontrol">
+  <label>Prioritas *</label>
+  <div class="lb-pri" id="lbPri"><div class="U" onclick="lbSetPri('URGENT')">🚨 URGENT<small>segera</small></div><div class="T" onclick="lbSetPri('TINGGI')">⚠️ TINGGI<small>minggu ini</small></div><div class="N" onclick="lbSetPri('NORMAL')">🔧 NORMAL<small>sesuai antrian</small></div></div>
+  <div class="lb-step">3. FOTO / VIDEO KENDALA</div>
+  <label>Foto kendala * (maks. 6)</label><input type="file" id="lbFoto" accept="image/*" multiple onchange="lbPrev(this)"><div class="prevs" id="lbPrevs"></div>
+  <label>Video (opsional)</label><input type="file" id="lbVideo" accept="video/*"><div class="hint">Maksimal 25 MB.</div>
+  <div class="lb-step">4. PELAPOR</div>
+  <label>Dilaporkan oleh</label><div class="lb-oleh" id="lbOleh"></div>
+  <label>Info dari (opsional)</label><input type="text" id="lbSumber" list="lbSumberL" placeholder="Contoh: Ka SPPG, Aslap, warga"><datalist id="lbSumberL"><option value="Ka SPPG"><option value="Aslap"><option value="Ahli Gizi"><option value="Akuntan"><option value="Warga"></datalist>
+  <div class="lb-ring" id="lbRing"></div>
+  <div class="msg" id="lbMsg"></div>
+  <button class="btn" id="lbKirim" style="background:linear-gradient(90deg,#DC2626,#F97316)" onclick="kirimLapor()">🚀 Kirim Laporan ke Tim</button>
+  <button class="btn gray" onclick="tutup('mLapor')">Batal</button>
+  <p class="det" style="margin-top:8px">Laporan langsung masuk ke sheet, tampil paling atas dengan tanda 🔥 HOT 🔥, dan semua tim mendapat notifikasi.</p>
 </div></div>
 
 <!-- Hasil General Affair (SPV) -->
@@ -754,6 +789,7 @@ function htmlLaporan(){
   var urut={URGENT:0,TINGGI:1,NORMAL:2};
   f.sort(function(a,b){return skorBaru(b)-skorBaru(a)||(urut[a.prioritas]!=null?urut[a.prioritas]:3)-(urut[b.prioritas]!=null?urut[b.prioritas]:3)||tglNum(b.tanggal)-tglNum(a.tanggal);});
   var h=chips([['terbuka','Belum selesai'],['baru','🔥 HOT / update'],['urgent','🚨 Urgent'],['foto','🔍 Ada foto masalah'],['diperiksa','📷 Diperiksa PM'],['selesai','✅ Selesai'],['semua','Semua']],FILTER_L,'setFL');
+  h='<button class="btn-lapor" onclick="bukaLapor()">✍️ Tulis Laporan Baru</button>'+h;
   if(!laporanAll().length&&KAT==='UMUM')return h+'<div class="empty">Belum ada pekerjaan di <b>Project Umum</b>.<br>Tambahkan di sheet <b>Project Umum</b> (mulai baris 20), nanti otomatis muncul di sini.</div>';
   if(!f.length)return h+'<div class="empty">Tidak ada laporan di kategori ini.</div>';
   return h+f.map(function(x){
@@ -762,6 +798,8 @@ function htmlLaporan(){
     var mm=mediaMasalah(x), mp=mediaProgres(x), sb=skorBaru(x);
     return '<div class="card'+(x.prioritas==='URGENT'&&!selesai?' urgent':'')+(sb===2?' baru':(sb===1?' diupd':''))+'">'+
       '<div class="row" onclick="bukaDetailEl(this)" data-k="'+esc(x.key)+'"><div><div class="loc">'+esc(singkat(x.lokasi))+' · '+esc(x.tanggal)+'</div><div class="title">'+esc(x.masalah)+'</div></div>'+b+'</div>'+
+      (kosong(x.pelapor)?'':'<div class="det">👤 <b>Dilaporkan oleh:</b> '+esc(x.pelapor)+'</div>')+
+      (kosong(x.keterangan)?'':'<div class="det">📝 '+esc(String(x.keterangan).split('\n')[0]).slice(0,160)+'</div>')+
       (kosong(x.pekerjaan)?'':'<div class="det"><b>Perlu:</b> '+esc(x.pekerjaan)+'</div>')+
       (kosong(x.spv)?'':'<div class="det" style="margin-top:6px"><b>SPV:</b> <span class="spv">'+esc(x.spv)+'</span></div>')+
       (kosong(x.siteSpv)?'':'<div class="det" style="margin-top:4px"><b>Site SPV:</b> <span class="spv">'+esc(x.siteSpv)+'</span></div>')+
@@ -1598,6 +1636,66 @@ async function kirimMasalah(){
     var ket=document.getElementById('fmKet').value.trim();
     var r=await kirim(FM_GA?{action:'gaDokumen',row:FM.row,perihal:FM.masalah,keterangan:ket,fotos:fotos}:{action:'fotoMasalah',sheet:FM.sheet||'Laporan Terbaru',row:FM.row,masalah:FM.masalah,keterangan:ket,fotos:fotos});
     if(r.ok){msg.textContent='✅ '+r.jumlah+' foto terkirim ke tim';setTimeout(function(){tutup('mMasalah');muat();},1200);}
+    else{msg.textContent='Gagal: '+r.pesan;btn.disabled=false;}
+  }catch(e){msg.textContent='Gagal mengirim: '+e;btn.disabled=false;}
+}
+
+/* ---------- Tulis laporan baru ---------- */
+var LB_PRI='';
+function rapi(t){return String(t||'').replace(/\s+/g,' ').trim();}
+function lbDaftarLokasi(){
+  var set={}, add=function(l){l=rapi(l);if(l&&!set[l.toLowerCase()])set[l.toLowerCase()]=l;};
+  laporanAll().forEach(function(x){add(x.lokasi);});
+  if(KAT==='SPPG')(DATA.pekerjaan||[]).forEach(function(x){add(x.lokasi);});
+  return Object.keys(set).map(function(k){return set[k];}).sort(function(a,b){return a.localeCompare(b);});
+}
+function bukaLapor(){
+  if(!DATA){toast('Data belum termuat, coba lagi');return;}
+  var umum=KAT==='UMUM';
+  document.getElementById('lbH').textContent='✍️ Tulis Laporan Baru – '+(umum?'UMUM':'SPPG');
+  document.getElementById('lbLokL').textContent=(umum?'Nama Proyek':'Nama SPPG')+' *';
+  document.getElementById('lbLok').innerHTML='<option value="">— pilih '+(umum?'proyek':'SPPG')+' —</option>'+lbDaftarLokasi().map(function(l){return '<option>'+esc(l)+'</option>';}).join('')+'<option value="__lain">➕ '+(umum?'Proyek':'SPPG')+' lain (tulis sendiri)</option>';
+  ['lbLokLain','lbArea','lbMasalah','lbKet','lbPerlu','lbSumber','lbFoto','lbVideo'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('lbLokLain').style.display='none';
+  document.getElementById('lbPrevs').innerHTML=''; document.getElementById('lbMsg').textContent=''; document.getElementById('lbKirim').disabled=false;
+  var p=PROFIL||{nama:ls('sbi_nama')||'',jabatan:''};
+  document.getElementById('lbOleh').innerHTML=(p.foto?'<img src="'+thumb(p.foto,200)+'">':'<img>')+'<div><b>'+esc(p.nama||'-')+'</b><div class="det">'+esc(p.jabatan||'')+' · '+tglHariIni()+'</div></div>';
+  LB_PRI=''; lbSetPri('');
+  ['lbLok','lbLokLain','lbArea','lbMasalah','lbKet','lbPerlu','lbSumber'].forEach(function(id){document.getElementById(id).oninput=lbRingkas;});
+  lbRingkas();
+  document.getElementById('mLapor').classList.add('on');
+}
+function tglHariIni(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+function lbLokGanti(){var lain=document.getElementById('lbLok').value==='__lain';var e=document.getElementById('lbLokLain');e.style.display=lain?'':'none';if(lain)e.focus();lbRingkas();}
+function lbLokasi(){var v=document.getElementById('lbLok').value;return rapi(v==='__lain'?document.getElementById('lbLokLain').value:v);}
+function lbSetPri(p){LB_PRI=p;[].slice.call(document.querySelectorAll('#lbPri div')).forEach(function(d){d.classList.toggle('on',d.textContent.indexOf(p)>-1&&!!p);});lbRingkas();}
+function lbPrev(inp){document.getElementById('lbPrevs').innerHTML=[].slice.call(inp.files).slice(0,6).map(function(f){return '<img src="'+URL.createObjectURL(f)+'">';}).join('');lbRingkas();}
+function lbRingkas(){
+  var v=function(id){return rapi(document.getElementById(id).value);};
+  var p=PROFIL||{nama:ls('sbi_nama')||''}, nf=document.getElementById('lbFoto').files.length;
+  document.getElementById('lbRing').innerHTML='<b>Ringkasan laporan:</b><br>📍 '+esc(lbLokasi()||'…')+(v('lbArea')?' – '+esc(v('lbArea')):'')+
+    '<br>⚠️ '+esc(v('lbMasalah')||'…')+(LB_PRI?' <b>('+LB_PRI+')</b>':'')+
+    (v('lbKet')?'<br>📝 '+esc(v('lbKet')):'')+(v('lbPerlu')?'<br>🔧 Perlu: '+esc(v('lbPerlu')):'')+
+    '<br>📷 '+nf+' foto'+(document.getElementById('lbVideo').files.length?' + video':'')+
+    '<br>👤 '+esc(p.nama||'-')+(v('lbSumber')?' (info dari '+esc(v('lbSumber'))+')':'')+' · '+tglHariIni();
+}
+async function kirimLapor(){
+  var msg=document.getElementById('lbMsg'),btn=document.getElementById('lbKirim');
+  var v=function(id){return rapi(document.getElementById(id).value);};
+  var lok=lbLokasi(), mas=v('lbMasalah'), files=[].slice.call(document.getElementById('lbFoto').files), fv=document.getElementById('lbVideo').files[0];
+  if(!lok){msg.textContent='Pilih atau tulis nama '+(KAT==='UMUM'?'proyek':'SPPG')+'.';return;}
+  if(!mas){msg.textContent='Tulis kendalanya.';return;}
+  if(!LB_PRI){msg.textContent='Pilih prioritas.';return;}
+  if(!files.length){msg.textContent='Tambahkan minimal 1 foto kendala.';return;}
+  if(files.length>6){msg.textContent='Maksimal 6 foto.';return;}
+  var dup=laporanAll().filter(function(x){return rapi(x.lokasi).toLowerCase()===lok.toLowerCase()&&rapi(x.masalah).toLowerCase()===mas.toLowerCase();})[0];
+  if(dup){msg.textContent='Kendala yang sama sudah dilaporkan ('+dup.tanggal+', status '+dup.status+'). Tambahkan komentar di laporan itu saja.';return;}
+  btn.disabled=true; msg.textContent='Mengirim laporan + '+files.length+' foto'+(fv?' + video':'')+'... mohon tunggu';
+  try{
+    var fotos=[]; for(var i=0;i<files.length;i++)fotos.push(await kompres(files[i]));
+    var p=PROFIL||{};
+    var r=await kirim({action:'laporBaru',kategori:KAT,perangkat:DEV,nama:p.nama||ls('sbi_nama')||'',jabatan:p.jabatan||'',lokasi:lok,area:v('lbArea'),masalah:mas,keterangan:v('lbKet'),pekerjaan:v('lbPerlu'),prioritas:LB_PRI,sumber:v('lbSumber'),fotos:fotos,video:await bacaVideo(fv)});
+    if(r.ok){msg.textContent='✅ Laporan terkirim ke semua tim';FILTER_L='terbuka';setTimeout(function(){tutup('mLapor');muat();},1200);}
     else{msg.textContent='Gagal: '+r.pesan;btn.disabled=false;}
   }catch(e){msg.textContent='Gagal mengirim: '+e;btn.disabled=false;}
 }
