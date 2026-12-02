@@ -163,9 +163,9 @@ button{font-family:inherit;cursor:pointer}
 .pbH{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-weight:900;letter-spacing:.05em;font-size:13px}
 .blue .pbH{background:linear-gradient(90deg,#1d4ed8,#1e3a8a00)}.red .pbH{background:linear-gradient(90deg,#b91c1c,#7f1d1d00)}
 .pbH b{font-size:22px}.pbH em{font-style:normal;font-size:10px;background:#fde047;color:#000;border-radius:3px;padding:1px 5px;margin-left:6px}
-.pbT table{width:100%;border-collapse:collapse;font-size:12px}.pbT th{font-size:10px;opacity:.6;padding:3px 6px;text-align:left;font-weight:700}.pbT td{padding:4px 6px;border-top:1px solid #ffffff10}
+.pbT table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}.pbT th:nth-child(1){width:22px}.pbT th:nth-child(3),.pbT th:nth-child(4),.pbT th:nth-child(5){width:30px}.pbT th:nth-child(6){width:50px}.pbT th{font-size:10px;opacity:.6;padding:3px 6px;text-align:left;font-weight:700}.pbT td{padding:4px 6px;border-top:1px solid #ffffff10}
 .pbT tr.r{animation:pbRow .4s both}.pbT tr.me td{background:#fde04726;color:#fde047;font-weight:900}
-.pbT td.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}.pbT td.xp{color:#fde047;font-weight:800}
+.pbT td.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}.pbT td.ex{color:#fde047;font-weight:800}
 .crown{font-style:normal;filter:drop-shadow(0 0 4px #fde047)}
 .pbM{padding:10px 12px;font-size:13px;line-height:1.85}
 .pbB{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;background:#000b;border:1px solid #f59e0b66;border-radius:6px;text-align:left;animation:pbRow .5s .5s both}
@@ -2177,7 +2177,7 @@ function selesai(menang){
   const wkt=Math.floor(GAME.t/60)+':'+String(Math.floor(GAME.t%60)).padStart(2,'0');
   const sub=A?('Level '+A.lv+' · '+A.F.ps+' · '+A.B.nm):seri?'Skor imbang saat waktu habis':menang==null?'Permainan dihentikan':GAME.duel?(menang?'Kamu juara duel!':'Lawanmu lebih kuat kali ini'):(menang?'TIM '+tmA+' MENANG!':'TIM '+tmB+' MENANG');
   const ex=e=>e===ME?xp:e.kills*10+(e.hsK||0)*5+(seri?60:((e.team===ME.team)===!!menang?100:40));
-  const row=(e,i)=>'<tr class="r'+(e===ME?' me':'')+'" style="animation-delay:'+(.35+i*.07)+'s"><td>'+(i+1)+'</td><td class="nm">'+rankBadge(e===ME?rk1:(e.rk||0))+' '+(e===mvp?'<i class="crown">👑</i> ':'')+esc(e.nama)+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td><td>'+(e.hsK||0)+'</td><td class="xp">+'+ex(e)+'</td></tr>';
+  const row=(e,i)=>'<tr class="r'+(e===ME?' me':'')+'" style="animation-delay:'+(.35+i*.07)+'s"><td>'+(i+1)+'</td><td class="nm">'+rankBadge(e===ME?rk1:(e.rk||0))+' '+(e===mvp?'<i class="crown">👑</i> ':'')+esc(e.nama)+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td><td>'+(e.hsK||0)+'</td><td class="ex">+'+ex(e)+'</td></tr>';
   const tbl=(list)=>'<table><tr><th>#</th><th>Pemain</th><th>K</th><th>D</th><th>HS</th><th>EXP</th></tr>'+list.sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths).map(row).join('')+'</table>';
   const win0=menang&&!seri,mine=ENT.filter(e=>e.team===ME.team),oth=ENT.filter(e=>e.team!==ME.team);
   let W2;
@@ -2373,7 +2373,7 @@ document.addEventListener('pointerdown',function m1(){acInit();if(AC&&AC.state==
 if(QROOM)setTimeout(()=>{const e=document.querySelector('.op-tap');if(e)e.textContent='KETUK UNTUK MASUK ROOM '+QROOM;},100);
 $('sOpen').addEventListener('click',()=>{sfx('boom');drawArt();isiHdr();show('sMenu');});
 drawArt();
-window.SWDBG={adv(){const A=GAME&&GAME.adv;return A&&{lv:A.lv,f:A.F.id,b:A.B.id,phase:A.phase,killed:A.killed,total:A.total,spawned:A.spawned,xp:A.xp,clv:charLv(),hp:ME.hp,max:ME.max,dm:ME.dmgM,ent:ENT.length,boss:A.bossE&&{hp:A.bossE.hp,x:A.bossE.pos.x,z:A.bossE.pos.z}};},drops(){return DROPS.map(d=>[d.k,d.landed,d.taken]);},step(n,dt){dt=dt||33;for(let i=0;i<n;i++)tick(last+dt);},st(){return {me:ME&&{x:ME.pos.x,z:ME.pos.z,hp:ME.hp,veh:!!ME.veh,gun:ME.gun},ent:ENT.length,alive:ENT.filter(e=>!e.dead&&!e.player).length,hps:ENT.filter(e=>!e.player).map(e=>Math.round(e.hp)+'@'+Math.round(e.pos.distanceTo(ME.pos))).join(' '),game:GAME&&{lvl:GAME.levelIdx,sisa:GAME.sisa,over:GAME.over},obj:objTxt};},
+window.SWDBG={go(n){LVL_PILIH=n;MSEL='solo';G.mulai();},near(){let b=null,d=1e9;ENT.forEach(e=>{if(e.dead||e.team===ME.team)return;const q=e.pos.distanceTo(ME.pos);if(q<d){d=q;b=e;}});if(b){ME.pos.set(b.pos.x,0,b.pos.z+7);collide(ME.pos,.6);}return b&&b.nama;},adv(){const A=GAME&&GAME.adv;return A&&{lv:A.lv,f:A.F.id,b:A.B.id,phase:A.phase,killed:A.killed,total:A.total,spawned:A.spawned,xp:A.xp,clv:charLv(),hp:ME.hp,max:ME.max,dm:ME.dmgM,ent:ENT.length,boss:A.bossE&&{hp:A.bossE.hp,x:A.bossE.pos.x,z:A.bossE.pos.z}};},drops(){return DROPS.map(d=>[d.k,d.landed,d.taken]);},step(n,dt){dt=dt||33;for(let i=0;i<n;i++)tick(last+dt);},st(){return {me:ME&&{x:ME.pos.x,z:ME.pos.z,hp:ME.hp,veh:!!ME.veh,gun:ME.gun},ent:ENT.length,alive:ENT.filter(e=>!e.dead&&!e.player).length,hps:ENT.filter(e=>!e.player).map(e=>Math.round(e.hp)+'@'+Math.round(e.pos.distanceTo(ME.pos))).join(' '),game:GAME&&{lvl:GAME.levelIdx,sisa:GAME.sisa,over:GAME.over},obj:objTxt};},
   kill(){ENT.forEach(e=>{if(!e.player&&!e.dead&&e.team!==ME.team)damage(e,9999,ME);});},hancur(){if(GAME&&GAME.target&&!GAME.target.dead)rusak(GAME.target,99999,ME);},
   tp(x,z){ME.pos.set(x,0,z);},key(c,v){K[c]=v;},veh(){let b=null,d=1e9;VEH.forEach(v=>{const q=v.g.position.distanceTo(ME.pos);if(q<d){d=q;b=v;}});ME.pos.copy(b.g.position).add(new THREE.Vector3(3,0,0));aksi();return !!ME.veh;}};
 </script>
