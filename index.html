@@ -245,6 +245,7 @@
   .bar i.sisa{background:#F59E0B}
   .rm-top{background:linear-gradient(90deg,#0E1729,#7C2D12)}
   .rm-logo{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#DC2626);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .rm-logo.ada{background-size:cover;background-position:center;font-size:0;border:2px solid #fff;cursor:pointer}
   .rm-set{background:rgba(255,255,255,.15)!important;border-radius:50%;width:38px;height:38px;font-size:18px!important}
   .rm-wrap{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;background:#ECE5DD}
   .rm-bg{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none;opacity:.15}
@@ -396,7 +397,7 @@
 </div>
 <!-- SHAMADIA ROOM -->
 <div class="chat" id="room">
-  <div class="ch-top rm-top"><button onclick="tutupRoom()">‹</button><div class="rm-logo">🎉</div><div class="ch-n" style="flex:1;min-width:0"><b>SHAMADIA ROOM</b><small id="rmStat">Pancen Oye</small></div><button id="rmSet" class="rm-set" onclick="bukaRoomSet()" style="display:none" title="Atur tampilan (PM)">⚙️</button></div>
+  <div class="ch-top rm-top"><button onclick="tutupRoom()">‹</button><div class="rm-logo" id="rmLogo" onclick="if(ROOM_CFG.logo)lihatSatu('i',ROOM_CFG.logo)">🎉</div><div class="ch-n" style="flex:1;min-width:0"><b>SHAMADIA ROOM</b><small id="rmStat">Pancen Oye</small></div><button id="rmSet" class="rm-set" onclick="bukaRoomSet()" style="display:none" title="Atur tampilan (PM)">⚙️</button></div>
   <div class="rm-wrap" id="rmWrap"><div class="rm-bg" id="rmBg"></div><div class="ch-list" id="rmList"></div></div>
   <div class="rm-tray" id="rmTray"></div>
   <div class="sug rm-sug" id="rmSug"></div>
@@ -423,7 +424,9 @@
 
 <!-- Tampilan room (PM) -->
 <div class="modal" id="mRS" style="z-index:55" onclick="if(event.target===this)tutup('mRS')"><div class="sheet">
-  <h3>⚙️ Tampilan SHAMADIA ROOM</h3><p class="det">Hanya Project Manager yang bisa mengubah warna dan gambar latar.</p>
+  <h3>⚙️ Tampilan SHAMADIA ROOM</h3><p class="det">Hanya Project Manager yang bisa mengubah foto grup, warna, dan gambar latar.</p>
+  <label>Foto / logo grup</label>
+  <div style="display:flex;gap:12px;align-items:center"><div class="rm-logo" id="rsLogoPrev" style="width:64px;height:64px;font-size:30px">🎉</div><input type="file" accept="image/*" id="rsLogo" onchange="fileLogo(this)"></div>
   <label>Warna latar</label>
   <div class="sw" id="rsSw"></div>
   <input type="color" id="rsWarna" value="#ECE5DD" oninput="prevRS()" style="margin-top:8px;width:60px;height:36px;border:0">
@@ -911,7 +914,7 @@ function htmlCatatan(){
   return (PROFIL?'<div class="card note"><h3>👤 Profil Saya</h3><div class="kh">'+(PROFIL.foto?'<img class="av" style="width:48px;height:48px" src="'+thumb(PROFIL.foto,200)+'" alt="">':'')+'<div><b>'+esc(PROFIL.nama)+'</b> <span class="jab">'+esc(PROFIL.jabatan||'')+'</span></div></div><button class="btn gray" style="margin-top:10px" onclick="bukaProfil()">✏️ Ubah Profil (nama, jabatan, foto)</button></div>':'')+'<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
     '<div class="card note"><h3>📲 Pasang aplikasi</h3><p><b>Android (Chrome):</b> tombol <i>Install</i> atau menu ⋮ → <i>Instal aplikasi</i>.</p><p><b>iPhone (Safari):</b> Bagikan → <i>Add to Home Screen</i>.</p></div>'+
     '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5. Ketik <b>@nama</b> di komentar untuk menyebut SPV.</p></div>'+
-    '<div class="card note"><h3>🎉 SHAMADIA ROOM</h3><p>Ruang diskusi seluruh tim (tab <b>💬 Chat</b>). Ketik <b>@nama</b> atau <b>@semua</b> untuk menyebut, kirim emoji, stiker (bisa buat sendiri), hadiah 🎁, foto, video, dan voice note 🎤. Warna & gambar latar diatur oleh Project Manager.</p></div>'+
+    '<div class="card note"><h3>🎉 SHAMADIA ROOM</h3><p>Ruang diskusi seluruh tim (tab <b>💬 Chat</b>). Ketik <b>@nama</b> atau <b>@semua</b> untuk menyebut, kirim emoji, stiker (bisa buat sendiri), hadiah 🎁, foto, video, dan voice note 🎤. Foto grup, warna & gambar latar diatur oleh Project Manager.</p></div>'+
     '<div class="card note"><h3>💬 Chat tim</h3><p>Buka tab <b>💬 Chat</b> untuk melihat anggota tim. Titik <b style="color:#16A34A">hijau</b> = sedang online. Ketuk nama untuk chat pribadi: kirim teks, foto, video, dan stiker.</p></div>'+
     '<div class="card note"><h3>🧾 Finance</h3><p>Pilih <b>FINANCE</b> untuk melihat project per SPPG & tanggal, ubah status (Persiapan / Sedang dikerjakan / Selesai), dan upload foto nota belanja (maks. 20 sekali kirim). Tim finance bisa download nota per foto (tombol ⬇️ Nota) atau satu folder.</p></div>'+
     '<div class="card note"><h3>🏷️ Arti status</h3>'+
@@ -1071,7 +1074,7 @@ function ringkasPesan(m){if(!m)return '';var s=String(m.namaDari||'').toLowerCas
 function htmlTim(){
   if(!PROFIL)return '<div class="empty">Daftarkan profil Anda dulu untuk memakai chat.</div>';
   var ru=roomUn(), lm=ROOM[ROOM.length-1], rs=ROOM.some(function(m){return m.id>ROOM_BACA&&sebutSaya(m);});
-  var kartu='<div class="group rmcard" onclick="bukaRoom()"><div class="tl"><div class="rm-logo">🎉</div><div style="min-width:0"><div class="nm">SHAMADIA ROOM <span class="jab" style="background:#FFEDD5;color:#9A3412">Pancen Oye</span></div><div class="sb">'+(lm?esc(ringkasRoom(lm)):'Ruang diskusi seluruh tim – ketuk untuk masuk')+'</div></div>'+(ru?'<span class="ub">'+(rs?'@ ':'')+ru+'</span>':'')+'</div></div><div class="det" style="margin:4px 0 6px;font-weight:700">Chat pribadi</div>';
+  var kartu='<div class="group rmcard" onclick="bukaRoom()"><div class="tl">'+logoHtml()+'<div style="min-width:0"><div class="nm">SHAMADIA ROOM <span class="jab" style="background:#FFEDD5;color:#9A3412">Pancen Oye</span></div><div class="sb">'+(lm?esc(ringkasRoom(lm)):'Ruang diskusi seluruh tim – ketuk untuk masuk')+'</div></div>'+(ru?'<span class="ub">'+(rs?'@ ':'')+ru+'</span>':'')+'</div></div><div class="det" style="margin:4px 0 6px;font-weight:700">Chat pribadi</div>';
   var t=infoTim();
   if(!t.length)return kartu+'<div class="empty">Belum ada anggota tim lain yang terdaftar.<br>Setelah tim mendaftar di aplikasi, mereka muncul di sini untuk chat pribadi.</div>';
   var on=t.filter(function(o){return o.ol;}).length;
@@ -1210,7 +1213,10 @@ function tambahRoom(arr){
   ls('sbi_room',JSON.stringify(ROOM));
 }
 function ringkasRoom(m){if(!m)return '';var t={stiker:'Stiker '+m.isi,stikerFoto:'🖼️ Stiker',foto:'📷 Foto',video:'🎬 Video',suara:'🎤 Voice note',gift:'🎁 '+m.isi}[m.tipe]||m.isi;return (String(m.nama||'').toLowerCase()===namaSaya()?'Anda':m.nama)+': '+t;}
+function logoHtml(){return ROOM_CFG.logo?'<div class="rm-logo ada" style="background-image:url('+thumb(ROOM_CFG.logo,200)+')"></div>':'<div class="rm-logo">🎉</div>';}
+function setLogoEl(el,id){if(!el)return;if(id){el.classList.add('ada');el.style.backgroundImage='url('+(id.indexOf('data:')===0?id:thumb(id,200))+')';el.textContent='';}else{el.classList.remove('ada');el.style.backgroundImage='';el.textContent='🎉';}}
 function applyRoomCfg(){
+  setLogoEl(document.getElementById('rmLogo'),ROOM_CFG.logo);
   var w=document.getElementById('rmWrap'), b=document.getElementById('rmBg'); if(!w)return;
   w.style.background=ROOM_CFG.warna||'#ECE5DD';
   b.style.backgroundImage=ROOM_CFG.foto?'url('+thumb(ROOM_CFG.foto,1600)+')':'';
@@ -1368,10 +1374,11 @@ function stopRekam(kirimkah){
   r.stop();
 }
 /* tampilan room - PM */
-var RS_FILE=null, RS_URL='';
+var RS_FILE=null, RS_URL='', RS_LOGO=null;
+function fileLogo(inp){var f=inp.files[0];if(!f)return;var i=new Image();i.onload=function(){var s=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=400;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,400,400);var u=c.toDataURL('image/jpeg',0.85);RS_LOGO={type:'image/jpeg',data:u.split(',')[1]};setLogoEl(document.getElementById('rsLogoPrev'),u);};i.src=URL.createObjectURL(f);}
 var SWATCH=['#ECE5DD','#E0F2FE','#DCFCE7','#FEF3C7','#FCE7F3','#EDE9FE','#FFE4E6','#CBD5E1','#1E293B','#0E1729'];
 function bukaRoomSet(){
-  if(!isPM())return; RS_FILE=null; RS_URL='';
+  if(!isPM())return; RS_FILE=null; RS_URL=''; RS_LOGO=null; document.getElementById('rsLogo').value=''; setLogoEl(document.getElementById('rsLogoPrev'),ROOM_CFG.logo);
   document.getElementById('rsSw').innerHTML=SWATCH.map(function(c){return '<div style="background:'+c+'" onclick="document.getElementById(\'rsWarna\').value=\''+c+'\';prevRS()"></div>';}).join('');
   document.getElementById('rsWarna').value=ROOM_CFG.warna||'#ECE5DD';
   document.getElementById('rsOp').value=ROOM_CFG.opasitas!=null?ROOM_CFG.opasitas:0.15;
@@ -1392,7 +1399,7 @@ async function simpanRS(){
   if(!ls('sbi_pmk')){msg.textContent='Buka ulang link PM di perangkat ini dulu, lalu coba lagi.';return;}
   btn.disabled=true; msg.textContent='Menyimpan...';
   try{
-    var r=await kirim({action:'roomSetting',pmKey:ls('sbi_pmk'),warna:document.getElementById('rsWarna').value,opasitas:Number(document.getElementById('rsOp').value),hapusFoto:document.getElementById('rsHapus').checked,file:RS_FILE});
+    var r=await kirim({action:'roomSetting',pmKey:ls('sbi_pmk'),warna:document.getElementById('rsWarna').value,opasitas:Number(document.getElementById('rsOp').value),hapusFoto:document.getElementById('rsHapus').checked,file:RS_FILE,logo:RS_LOGO});
     if(!r.ok){msg.textContent=r.pesan;btn.disabled=false;return;}
     ROOM_CFG=r.cfg||{}; ls('sbi_room_cfg',JSON.stringify(ROOM_CFG)); applyRoomCfg(); tutup('mRS'); toast('✅ Tampilan room disimpan untuk semua anggota');
   }catch(e){msg.textContent='Gagal: '+e;btn.disabled=false;}
