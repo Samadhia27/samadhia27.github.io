@@ -267,6 +267,16 @@ body.touch #ammo{bottom:4px}
 .shopinfo b{font-size:18px}
 .o.lock{opacity:.85;border-style:dashed}.o .pr{display:inline-block;margin-top:3px;background:#facc15;color:#111;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:900}
 .o .ow{display:inline-block;margin-top:3px;background:#16a34a;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800}
+#pfP{position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:center;justify-content:center;padding:12px}
+.pfC{position:relative;width:min(340px,92vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1e293b,#0b1220);border:1px solid #ffffff2a;border-top:3px solid #f97316;border-radius:12px;padding:16px 14px;text-align:center;color:#fff;animation:pbRow .25s}
+.pfC.gm{border-top-color:#fde047;box-shadow:0 0 24px #fde04755}
+.pfX{position:absolute;right:8px;top:8px;background:#0006;border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer}
+.pfA{position:relative;width:84px;height:84px;margin:6px auto 8px}.pfA img,.pfA i{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;font-weight:900;background:#334155}
+.pfH{position:absolute;left:50%;top:-12px;width:60px;height:14px;margin-left:-30px;border:3px solid #fde047;border-radius:50%;box-shadow:0 0 12px #fde047,inset 0 0 6px #fde047}
+.pfC h3{margin:0;font-size:18px}.pfC h3 small{opacity:.6;font-size:11px}.pfGM{color:#fde047;text-shadow:0 0 8px #f59e0b}
+.pfJ{font-size:12px;opacity:.75;margin-top:2px}.pfR{margin:8px 0;font-size:13px}
+.pfS{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}.pfS div{background:#0006;border-radius:8px;padding:6px 2px}.pfS b{display:block;font-size:15px;color:#fde047}.pfS small{font-size:9px;opacity:.75}
+.pfN,.pfM,.pfT{font-size:12px;margin-top:6px;opacity:.9}.pfM{background:#f9731622;border-radius:8px;padding:6px}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:300px;display:none;pointer-events:auto}
 #board table{width:100%;border-collapse:collapse;font-size:13px}#board td,#board th{padding:5px 8px;text-align:left}#board th{opacity:.7;font-size:11px}
 /* pause & end */
@@ -1270,6 +1280,25 @@ function gmHalo(e){if(e.halo)return;e.gm=true;const g=new THREE.Group();
   const r=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,10,36),M('#fde047',{e:'#fde047',ei:2.4,m:.6,r:.2}));r.rotation.x=Math.PI/2;g.add(r);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.glow,color:'#fff3a0',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85}));s.scale.set(1.6,1.6,1);g.add(s);
   g.position.y=2.3;e.g.add(g);e.halo=g;}
+function profilSaya(){return {jab:(PROFIL&&PROFIL.jabatan)||'',xp:SAVE.xp,kills:SAVE.kills,main:SAVE.main,menang:SAVE.menang,gm:GM?1:0,ti:(SAVE.titles||[]).slice(0,slotGelar()),tipe:CH&&CH.tipe||'none'};}
+function pfSaya(){return {nama:SAVE.nama,foto:(PROFIL&&PROFIL.foto)||'',rank:rankIdx(),pf:profilSaya(),me:1};}
+const PFL=[];function pfReg(x){PFL.push(x);return PFL.length-1;}
+function pfDari(e){if(e===ME)return Object.assign(pfSaya(),{m:{k:e.kills,d:e.deaths,hs:e.hsK||0}});const t=TEMAN.find(x=>x.nama===e.nama);
+  return {nama:e.nama,foto:e.foto||(t&&t.foto)||'',rank:e.rk||0,pf:e.pf||(t?{jab:t.jab,bot:!e.net}:{bot:1}),m:{k:e.kills,d:e.deaths,hs:e.hsK||0},boss:e.boss,gm:e.gm,tipe:e.c&&e.c.tipe};}
+function lihatProfil(x){if(!x)return;let d=$('pfP');if(!d){d=document.createElement('div');d.id='pfP';document.body.appendChild(d);d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('.pfX'))d.style.display='none';});}
+  const f=x.pf||{},gm=f.gm||x.gm,rk=Math.max(0,Math.min(RANKS.length-1,f.xp!=null?rankIdx(f.xp):(x.rank||0))),lv=f.xp!=null?charLv(f.xp):null;
+  const tp=TIPE.find(t=>t[0]===(f.tipe||x.tipe));const ti=(f.ti||[]).map(k=>{const t=TITLES.find(q=>q[0]===k);return t?t[1]:'';}).filter(Boolean);
+  const wr=f.main?Math.round((f.menang||0)/f.main*100):0;
+  const av=x.foto?'<img src="https://drive.google.com/thumbnail?id='+encodeURIComponent(x.foto)+'&sz=w200" alt="">':'<i>'+(f.bot&&!f.jab?'🤖':esc(String(x.nama||'?').replace(/^\W+/,'').charAt(0).toUpperCase()||'?'))+'</i>';
+  d.innerHTML='<div class="pfC'+(gm?' gm':'')+'"><button class="pfX">✕</button><div class="pfA">'+av+(gm?'<span class="pfH"></span>':'')+'</div>'+
+    '<h3>'+(gm?'<b class="pfGM">😇 GM</b> ':'')+esc(x.nama||'Pemain')+(x.me?' <small>(kamu)</small>':'')+'</h3>'+(f.jab?'<div class="pfJ">'+esc(f.jab)+'</div>':'')+
+    '<div class="pfR">'+rankBadge(rk)+' <b>'+RANKS[rk][0]+'</b>'+(lv?' · Lv '+lv+' '+gelarLv(lv):'')+'</div>'+
+    (f.xp!=null?'<div class="pfS"><div><b>'+(f.kills||0)+'</b><small>Total kill</small></div><div><b>'+(f.main||0)+'</b><small>Main</small></div><div><b>'+(f.menang||0)+'</b><small>Menang</small></div><div><b>'+wr+'%</b><small>Win rate</small></div><div><b>'+(f.xp||0)+'</b><small>EXP</small></div></div>'
+      :'<div class="pfN">'+(x.boss?'👑 Bos musuh':f.bot?'🤖 Dikendalikan komputer (bot)':'Statistik belum tersedia')+'</div>')+
+    (x.m?'<div class="pfM">Pertandingan ini: <b>'+x.m.k+'</b> kill · <b>'+x.m.d+'</b> mati · <b>'+x.m.hs+'</b> headshot</div>':'')+
+    (ti.length?'<div class="pfT">🎖️ Gelar: '+ti.map(esc).join(', ')+'</div>':'')+(tp&&tp[0]!=='none'?'<div class="pfT">🧍 Karakter: '+esc(tp[1])+'</div>':'')+'</div>';
+  d.style.display='flex';}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-pf]');if(t){ev.stopPropagation();lihatProfil(PFL[+t.dataset.pf]);}},true);
 function fotoTeman(n){const t=TEMAN.find(x=>x.nama===n);return t?t.foto:'';}
 function giveLoadout(e,primer,arena){e.primer=primer;const sk=e.sek&&GUNS[e.sek]?e.sek:'pistol';
   e.inv={p:primer?{t:primer,mag:GUNS[primer].mag,res:GUNS[primer].res}:null,s:e.noPistol?null:{t:sk,mag:GUNS[sk].mag,res:GUNS[sk].res},gr:(arena?2:1)+(e===ME&&PERK('komandan')?1:0),sm:arena?1:0};
@@ -1768,7 +1797,7 @@ function pub(t,o,ret){if(NET.cli&&NET.ok)NET.cli.publish(TP+t,o==null?'':JSON.st
 function netEv(o){o.src=NET.id;pub('r/'+NET.room+'/e',o);}
 function lobbyOn(){return $('sMode').classList.contains('on')&&MSEL==='online';}
 function byId(id){return ENT.find(e=>e.id===id);}
-function hello(){if(!NET.room)return;pub('r/'+NET.room+'/hello',{id:NET.id,nama:SAVE.nama,team:NET.team,char:Object.assign({},CH,{wskin:SAVE.wskin||'std'}),foto:(PROFIL&&PROFIL.foto)||'',rank:rankIdx()});}
+function hello(){if(!NET.room)return;pub('r/'+NET.room+'/hello',{id:NET.id,nama:SAVE.nama,team:NET.team,char:Object.assign({},CH,{wskin:SAVE.wskin||'std'}),foto:(PROFIL&&PROFIL.foto)||'',rank:rankIdx(),pf:profilSaya()});}
 function daftarPemain(){const now=Date.now();const l=[{id:NET.id,nama:SAVE.nama,team:NET.team,char:Object.assign({},CH,{wskin:SAVE.wskin||'std'}),host:true,foto:(PROFIL&&PROFIL.foto)||'',rank:rankIdx()}];
   Object.values(NET.players).forEach(p=>{if(now-p.ts<9000)l.push({id:p.id,nama:p.nama,team:p.team,char:p.char,foto:p.foto||'',rank:p.rank});});
   const max=NET.cfg.mode==='duel'?2:10;const out=l.slice(0,max);if(NET.cfg.mode==='duel'&&out[1])out[1].team=1-out[0].team;return out;}
@@ -1817,7 +1846,7 @@ function mulaiOnline(st){
     seeded(st.seed,()=>{
     st.players.forEach(p=>{
       if(p.id===NET.id){CH.wskin=SAVE.wskin||'std';ME=spawnChar(Object.assign({},CH),p.team,SAVE.nama,{player:true,hp:100+bonusHP()});ME.sek=punya(CH.sekunder)?CH.sekunder:'pistol';ME.id=NET.id;ME.pos.copy(spawnArena(p.team));giveLoadout(ME,punya(CH.primer)&&GUNS[CH.primer]?CH.primer:'senapan',true);}
-      else{const e=spawnChar(p.char,p.team,p.nama,{hp:100,foto:p.foto,rank:p.rank});e.ai=false;e.net=true;e.id=p.id;e.pos.copy(spawnArena(p.team));e.tgt=e.pos.clone();e.tface=0;e.seen=Date.now();}});
+      else{const e=spawnChar(p.char,p.team,p.nama,{hp:100,foto:p.foto,rank:p.rank});e.ai=false;e.net=true;e.id=p.id;e.pf=(NET.players[p.id]||{}).pf;e.pos.copy(spawnArena(p.team));e.tgt=e.pos.clone();e.tface=0;e.seen=Date.now();}});
     st.bots.forEach(b=>{const e=spawnChar(b.char,b.team,b.nama,{speed:4.9,bot:true});e.id=b.id;e.bot=true;e.pos.copy(spawnArena(b.team));e.aggro=999;e.tim=true;e.inf=true;
       if(!NET.host){e.ai=false;e.netBot=true;e.tgt=e.pos.clone();e.tface=0;}else giveLoadout(e,b.char.primer||'senapan',true);});});
     ENT.forEach(e=>e.prot=3);GAME.nextDrop=40;
@@ -1916,7 +1945,7 @@ function renderOnline(){
   if(NET.host){h+='<div class="teams" style="margin-top:8px"><div><label>Mode</label><select id="oMode"><option value="party"'+(c.mode==='party'?' selected':'')+'>Party 2 tim (maks 10)</option><option value="duel"'+(c.mode==='duel'?' selected':'')+'>Duel 1 vs 1</option></select></div><div><label>Target kill</label><select id="oT">'+[5,10,15,25].map(n=>'<option'+(n===c.target?' selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
     '<div class="teams"><div><label>Nama Tim A</label><input id="oA" maxlength="14" value="'+esc(c.a)+'"></div><div><label>Nama Tim B</label><input id="oB" maxlength="14" value="'+esc(c.b)+'"></div></div>'+
     arenaHTML(c.arena||'kereta')+'<label>Durasi ronde</label><select id="oTm">'+[3,5,10].map(n=>'<option value="'+n+'"'+(n===(c.time||5)?' selected':'')+'>'+n+' menit</option>').join('')+'</select>'+(c.mode==='party'?'<label>Tambah bot pengisi</label><select id="oBot">'+[0,1,2,3,4,6,8].map(n=>'<option'+(n===c.bots?' selected':'')+'>'+n+'</option>').join('')+'</select>':'');}
-  const col=(tm)=>pl.filter(p=>p.team===tm).map(p=>'<div class="pl"><span>'+(info&&p.id===info.host?'👑 ':'')+esc(p.nama)+(p.id===NET.id?' (kamu)':'')+'</span>'+(p.id===NET.id&&c.mode==='party'?'<button id="oPindah">⇄ Pindah</button>':'')+'</div>').join('')||'<div style="font-size:12px;opacity:.6">kosong</div>';
+  const col=(tm)=>pl.filter(p=>p.team===tm).map(p=>'<div class="pl"><span data-pf="'+pfReg(p.id===NET.id?pfSaya():Object.assign({},NET.players[p.id]||{},{nama:p.nama}))+'" style="cursor:pointer;text-decoration:underline dotted">'+(info&&p.id===info.host?'👑 ':'')+esc(p.nama)+(p.id===NET.id?' (kamu)':'')+'</span>'+(p.id===NET.id&&c.mode==='party'?'<button id="oPindah">⇄ Pindah</button>':'')+'</div>').join('')||'<div style="font-size:12px;opacity:.6">kosong</div>';
   h+='<div class="teams" style="margin-top:10px"><div class="tm"><h4 style="color:#60a5fa">🔵 '+esc(c.a)+'</h4>'+col(0)+'</div><div class="tm"><h4 style="color:#f87171">🔴 '+esc(c.b)+'</h4>'+col(1)+'</div></div>'+
     '<div style="font-size:12px;opacity:.8;margin:8px 0">'+(NET.host?'Tekan ▶ MAIN di bawah untuk mulai saat semua sudah masuk.':'⏳ Menunggu host menekan MAIN…')+'</div>'+
     '<div style="display:flex;gap:8px"><button class="btn mic" id="oMic" style="flex:2">🔇 Mic SENYAP</button><button class="btn gr" id="oSpk" style="flex:1">🔊</button><button class="btn gr" id="oKeluar" style="flex:1">Keluar room</button></div>';
@@ -2023,7 +2052,7 @@ function quickSwitch(){if(!ME||!ME.inv)return;let k=ME.prevSlot;if(!k||k===ME.sl
 function gantiSenjata(){quickSwitch();}
 function papan(on){const b=$('board');if(!on){b.style.display='none';return;}
   const rows=ENT.filter(e=>MODE!=='solo'||e.player).slice().sort((a,b)=>b.kills-a.kills);const top=rows[0];
-  b.innerHTML='<div class="big" style="font-size:16px;margin-bottom:8px">🏆 Papan Skor '+(GAME&&GAME.arena?esc(GAME.ta)+' '+GAME.teamKill[0]+' : '+GAME.teamKill[1]+' '+esc(GAME.tb):'')+'</div><table><tr><th>Pemain</th><th>Tim</th><th>Kill</th><th>Mati</th></tr>'+rows.map(e=>'<tr><td>'+(e===top&&e.kills?'👑 ':'')+esc(e.nama)+(e.player?' (kamu)':'')+'</td><td style="color:'+TEAMCOL[e.team]+'">'+esc(GAME&&GAME.arena?(e.team===0?GAME.ta:GAME.tb):(e.team===0?'Kamu':'Lawan'))+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td></tr>').join('')+'</table>';
+  b.innerHTML='<div class="big" style="font-size:16px;margin-bottom:8px">🏆 Papan Skor '+(GAME&&GAME.arena?esc(GAME.ta)+' '+GAME.teamKill[0]+' : '+GAME.teamKill[1]+' '+esc(GAME.tb):'')+'</div><table><tr><th>Pemain</th><th>Tim</th><th>Kill</th><th>Mati</th></tr>'+rows.map(e=>'<tr data-pf="'+pfReg(pfDari(e))+'" style="cursor:pointer"><td>'+(e===top&&e.kills?'👑 ':'')+esc(e.nama)+(e.player?' (kamu)':'')+'</td><td style="color:'+TEAMCOL[e.team]+'">'+esc(GAME&&GAME.arena?(e.team===0?GAME.ta:GAME.tb):(e.team===0?'Kamu':'Lawan'))+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td></tr>').join('')+'</table>';
   b.style.display='block';}
 
 /* ================= loop ================= */
@@ -2159,7 +2188,7 @@ function loBuka(){const p=$('loP');if(p.style.display==='block'){p.style.display
     CH.primer=v;SAVE.char=CH;simpan();ME.primer=v;if(diSpawn()){ME.inv.p={t:v,mag:GUNS[v].mag,res:GUNS[v].res};ME.slot='p';applySlot(ME);banner(GUNS[v].ic+' '+GUNS[v].n,'Senjata utama siap');}else banner('SENJATA DISIMPAN','Dipakai saat respawn');};
     d.addEventListener('touchstart',f,{passive:false});d.addEventListener('mousedown',f);});}
 function updHud(){if(!ME)return;const a=$('ammo');wbarRender();
-  if(ME.useGun&&ME.gun){const G=GUNS[ME.gun.t];$('amMag').textContent=ME.gun.mag;$('amRes').textContent='/ '+(ME.inf?'∞':ME.gun.res);a.classList.toggle('low',ME.gun.mag<=Math.ceil(G.mag*.25));}
+  if(ME.useGun&&ME.gun){const G=GUNS[ME.gun.t];$('amMag').textContent=ME.gm?'∞':ME.gun.mag;$('amRes').textContent=ME.gm?'GM':'/ '+(ME.inf?'∞':ME.gun.res);a.classList.toggle('low',ME.gun.mag<=Math.ceil(G.mag*.25));}
   else{$('amMag').textContent='🥄';$('amRes').textContent='';a.classList.remove('low');}
   const nm=ME.useGun&&ME.gun?GUNS[ME.gun.t].n:(D.senjata.find(s=>s[0]===ME.melee)||['','Tinju'])[1];
   const sl=ME.inv?['p','s','m'].map((k,i)=>{const on=ME.slot===k;const has=k==='m'||ME.inv[k];return has?'<span style="opacity:'+(on?1:.45)+'">'+(i+1)+'</span>':'';}).join(' '):'';
@@ -2191,7 +2220,7 @@ function selesai(menang){
   const wkt=Math.floor(GAME.t/60)+':'+String(Math.floor(GAME.t%60)).padStart(2,'0');
   const sub=A?('Level '+A.lv+' · '+A.F.ps+' · '+A.B.nm):seri?'Skor imbang saat waktu habis':menang==null?'Permainan dihentikan':GAME.duel?(menang?'Kamu juara duel!':'Lawanmu lebih kuat kali ini'):(menang?'TIM '+tmA+' MENANG!':'TIM '+tmB+' MENANG');
   const ex=e=>e===ME?xp:e.kills*10+(e.hsK||0)*5+(seri?60:((e.team===ME.team)===!!menang?100:40));
-  const row=(e,i)=>'<tr class="r'+(e===ME?' me':'')+'" style="animation-delay:'+(.35+i*.07)+'s"><td>'+(i+1)+'</td><td class="nm">'+rankBadge(e===ME?rk1:(e.rk||0))+' '+(e===mvp?'<i class="crown">👑</i> ':'')+esc(e.nama)+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td><td>'+(e.hsK||0)+'</td><td class="ex">+'+ex(e)+'</td></tr>';
+  const row=(e,i)=>'<tr data-pf="'+pfReg(pfDari(e))+'" class="r'+(e===ME?' me':'')+'" style="cursor:pointer;animation-delay:'+(.35+i*.07)+'s"><td>'+(i+1)+'</td><td class="nm">'+rankBadge(e===ME?rk1:(e.rk||0))+' '+(e===mvp?'<i class="crown">👑</i> ':'')+esc(e.nama)+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td><td>'+(e.hsK||0)+'</td><td class="ex">+'+ex(e)+'</td></tr>';
   const tbl=(list)=>'<table><tr><th>#</th><th>Pemain</th><th>K</th><th>D</th><th>HS</th><th>EXP</th></tr>'+list.sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths).map(row).join('')+'</table>';
   const win0=menang&&!seri,mine=ENT.filter(e=>e.team===ME.team),oth=ENT.filter(e=>e.team!==ME.team);
   let W2;
