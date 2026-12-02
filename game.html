@@ -918,7 +918,7 @@ function serang(e,aimDir){
       else if(hit.b&&hit.b.hp!=null)rusak(hit.b,G.dmg*.6,e);
       else puff(hit.p,TX.smoke,'#bbb',2,1,.4,.4);
     }
-    if(e===ME){CAMS.pitch-=G.kick*(AIM.on?.6:1);CAMS.yaw+=rnd(-1,1)*G.kick*.25;VMK.z=.07;flash();if(e.gun.mag<=0)mulaiReload(e);updHud();}
+    if(e===ME){CAMS.pitch-=G.kick*(AIM.on?.3:.5);CAMS.yaw+=rnd(-1,1)*G.kick*.25;VMK.z=.07;flash();if(e.gun.mag<=0)mulaiReload(e);updHud();}
   }else{
     const w=WEAP[e.melee]||WEAP.tinju;e.cd=w.cd*(e.boss?1.6:(e.ai?1.7:1));e.atk=1;sfx('swing');if(e===ME)VMK.z=-.12;const mul=e.player?1.25:(e.boss?1.4:(MODE==='solo'?.45:.8));
     {
@@ -1030,8 +1030,8 @@ function buildVM(){while(VM.children.length)VM.remove(VM.children[0]);if(!ME)ret
   const sl=M(CH.baju==='tentara'||CH.baju==='perang'?'#4b5a2a':(CH.bajuC||'#334155')),sk=M(CH.skin||'#c68642',{r:.6});
   const g=ME.useGun&&ME.gun?ME.gun.t:null;
   const w=wMesh(g||ME.melee);w.rotation.x=Math.PI/2;w.scale.setScalar(g?.62:.6);w.position.set(.15,-.15,-.42);if(!g){w.rotation.x=Math.PI/2.6;w.rotation.z=.3;w.position.set(.2,-.2,-.45);}VM.add(w);
-  const ar=cap(.03,.26,sl);ar.rotation.set(Math.PI/2.6,0,.25);ar.position.set(.24,-.31,-.32);VM.add(ar);const hr=sph(.026,sk);hr.position.set(.16,-.19,-.44);hr.scale.set(1,1,1.4);VM.add(hr);
-  if(g&&g!=='pistol'){const al=cap(.032,.34,sl);al.rotation.set(Math.PI/2.2,0,-.55);al.position.set(.04,-.24,-.48);VM.add(al);const hl=sph(.025,sk);hl.position.set(.15,-.175,-.6);hl.scale.set(1,1,1.4);VM.add(hl);}
+  const ar=cap(.026,.12,sl);ar.rotation.x=Math.PI/2;ar.position.set(.17,-.205,-.36);VM.add(ar);const hr=sph(.026,sk);hr.position.set(.16,-.19,-.44);hr.scale.set(1,1,1.4);VM.add(hr);
+  if(g&&g!=='pistol'){const al=cap(.024,.12,sl);al.rotation.set(Math.PI/2,0,-.6);al.position.set(.11,-.2,-.55);VM.add(al);const hl=sph(.025,sk);hl.position.set(.15,-.175,-.6);hl.scale.set(1,1,1.4);VM.add(hl);}
   const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.fire,color:'#ffd27a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
   const ln={pistol:.22,smg:.38,shotgun:.6,senapan:.7,sniper:.95}[g]||0;fl.position.set(.15,-.15,-.42-ln*.62-.1);fl.scale.set(.2,.2,1);fl.visible=false;VM.add(fl);VM.userData.flash=fl;
   VM.traverse(o=>{if(o.isMesh){o.castShadow=false;o.renderOrder=5;}});}
