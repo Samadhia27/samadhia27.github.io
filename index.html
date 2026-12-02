@@ -518,7 +518,7 @@ function kunci(sheet,lok,mas){return sheet+'|'+lok+'|'+mas;}
 
 /* ---------- Laporan baru / update ---------- */
 var SEEN=null; try{SEEN=JSON.parse(ls('sbi_seen')||'null');}catch(e){SEEN=null;}
-var NEW_MS=48*3600000, UPD_MS=24*3600000;
+var NEW_MS=24*3600000, UPD_MS=24*3600000;
 function kunciLap(x){return x.perihal!==undefined&&x.kategori==='GA'?kunci('General Affair',x.lokasi,x.perihal):kunci(x.sheet||'Laporan Terbaru',x.lokasi,x.masalah);}
 function lacakBaru(){
   if(!DATA)return; var now=Date.now(), first=!SEEN, masuk=[], upd=[];
@@ -533,8 +533,8 @@ function lacakBaru(){
   if(masuk.length)toast('🔥 '+(masuk.length>1?masuk.length+' laporan baru: ':'Laporan baru: ')+judul(masuk[0])+(masuk.length>1?' …':''));
   else if(upd.length)toast('📝 Update laporan: '+judul(upd[0])+' → '+(upd[0].status||''));
 }
-function tglBaru(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return false;var d=new Date(+m[3],+m[2]-1,+m[1]);return (Date.now()-d.getTime())<NEW_MS;}
-function isBaru(x){if(x.status==='SELESAI')return false;var s=SEEN&&SEEN[x.key||kunciLap(x)];return !!((s&&s.t&&Date.now()-s.t<NEW_MS)||tglBaru(x.tanggal));}
+function umurTgl(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return null;var d=new Date(+m[3],+m[2]-1,+m[1]),h=new Date();h.setHours(0,0,0,0);return Math.round((h-d)/86400000);}
+function isBaru(x){if(x.status==='SELESAI')return false;var u=umurTgl(x.tanggal);if(u!==null&&u>1)return false;if(u===0)return true;var s=SEEN&&SEEN[x.key||kunciLap(x)];return !!(s&&s.t&&Date.now()-s.t<NEW_MS);}
 function isUpd(x){var s=SEEN&&SEEN[x.key||kunciLap(x)];return !!(s&&s.u&&Date.now()-s.u<UPD_MS);}
 function skorBaru(x){return isBaru(x)?2:(isUpd(x)?1:0);}
 function tandaBaru(x){return isBaru(x)?'<span class="badge b-NEW">🔥 HOT 🔥</span>':(isUpd(x)?'<span class="badge b-UPD">📝 UPDATE</span>':'');}
