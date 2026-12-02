@@ -100,7 +100,9 @@ button{font-family:inherit;cursor:pointer}
 #cross:after{display:none!important}
 .ctl{pointer-events:auto}
 #look{position:absolute;right:0;top:0;width:60%;height:100%}
-#joy{position:absolute;left:24px;bottom:28px;width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff30}
+#joy{position:absolute;left:24px;bottom:28px;width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff30;transition:box-shadow .15s,border-color .15s}
+#joy.sprint{border-color:#f97316;box-shadow:0 0 0 3px #f9731688,0 0 22px #f97316}
+#joy.sprint:after{content:'🏃 LARI';position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:11px;font-weight:900;color:#fdba74;text-shadow:0 1px 3px #000;white-space:nowrap}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#ffffff55}
 .bt{position:absolute;border-radius:50%;border:2px solid #ffffff55;background:#0007;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:20px}
 #bAtk{right:24px;bottom:40px;width:84px;height:84px;background:#dc2626aa;font-size:30px}
@@ -313,7 +315,7 @@ body.touch #ammo{bottom:4px}
     <div id="rld">RELOAD…</div>
     <div id="ann"></div>
     <div id="wbar"></div>
-    <div id="keysPc">WASD gerak · Shift jalan pelan · Ctrl/C jongkok · Spasi lompat<br>Klik kiri tembak · Klik kanan bidik · R reload · G buang senjata<br>1 utama · 2 pistol · 3 pisau · 4 granat · 5 asap · Q quick switch<br>E kendaraan · B pilih senjata · Tab skor · M mic · N suara tim · V kamera</div>
+    <div id="keysPc">WASD gerak · W 2× lari · Shift jalan pelan · Ctrl/C jongkok · Spasi lompat<br>Klik kiri tembak · Klik kanan bidik · R reload · G buang senjata<br>1 utama · 2 pistol · 3 pisau · 4 granat · 5 asap · Q quick switch<br>E kendaraan · B pilih senjata · Tab skor · M mic · N suara tim · V kamera</div>
     <div id="loP"></div>
     <div id="ammo"><b id="amMag">–</b><span id="amRes"></span><small id="amW"></small></div>
   </div>
@@ -1717,7 +1719,8 @@ addEventListener('keydown',e=>{K[e.code]=true;if(!running)return;
   if(ME&&ME.inv&&!ME.veh){if(e.code==='Digit1')pilihSlot('p');if(e.code==='Digit2')pilihSlot('s');if(e.code==='Digit3')pilihSlot('m');}
   if(e.code==='KeyE')aksi();if(e.code==='KeyQ')quickSwitch();if(e.code==='Escape'||e.code==='KeyP')jeda();
   if(e.code==='Tab'){e.preventDefault();papan(true);}if(e.code==='Equal'||e.code==='NumpadAdd')zoom(.85);if(e.code==='Minus'||e.code==='NumpadSubtract')zoom(1.18);});
-addEventListener('keyup',e=>{K[e.code]=false;if(e.code==='Tab')papan(false);});
+addEventListener('keyup',e=>{K[e.code]=false;if(e.code==='Tab')papan(false);if(e.code==='KeyW'||e.code==='ArrowUp')SPR.on=false;});
+const SPR={on:false,lw:0};addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyW'||e.code==='ArrowUp'){const n=performance.now();if(n-SPR.lw<320)SPR.on=true;SPR.lw=n;}});
 addEventListener('wheel',e=>{if(running)zoom(e.deltaY>0?1.1:.9);else if($('sChar').classList.contains('on'))PV.dist=clamp(PV.dist*(e.deltaY>0?1.1:.9),2,9);},{passive:true});
 let mouseDown=false;
 cv.addEventListener('mousedown',e=>{if(!running||TOUCH)return;if(document.pointerLockElement!==cv){cv.requestPointerLock&&cv.requestPointerLock();return;}if(e.button===2){AIM.on=true;return;}mouseDown=true;});
@@ -1814,12 +1817,12 @@ function playerUpdate(dt){
   if(e.rld>0){e.rld-=dt;if(e.rld<=0)selesaiReload(e);}
   const f=new THREE.Vector3(Math.sin(CAMS.yaw),0,Math.cos(CAMS.yaw)),r=new THREE.Vector3(-f.z,0,f.x);
   const mv=f.clone().multiplyScalar(-iy).addScaledVector(r,ix);const L=Math.min(1,mv.length());
-  const walk=K.ShiftLeft||K.ShiftRight||IN.walk,crouch=K.ControlLeft||K.ControlRight||IN.crouch;e.crouch=crouch&&!e.veh;e.walk=walk;e.lari=!walk&&!crouch&&L>.6;let sp=e.speed*(PERK('gesit')?1.05:1)*(crouch?.42:walk?.45:1)*(CH.sepatu==='roda'||CH.sepatu==='skate'?1.25:1)*(AIM.on?.55:1);
+  const walk=K.ShiftLeft||K.ShiftRight||IN.walk,crouch=K.ControlLeft||K.ControlRight||IN.crouch;e.crouch=crouch&&!e.veh;const sprint=!walk&&!crouch&&!AIM.on&&e.rld<=0&&L>.5&&(Math.hypot(JOY.x,JOY.y)>.92||SPR.on);e.sprint=sprint;joy.classList.toggle('sprint',sprint);e.walk=walk;e.lari=sprint||(!walk&&!crouch&&L>.6);let sp=e.speed*(PERK('gesit')?1.05:1)*(crouch?.42:walk?.45:1)*(sprint?1.5:1)*(CH.sepatu==='roda'||CH.sepatu==='skate'?1.25:1)*(AIM.on?.55:1);
   if(L>.05){mv.normalize();e.pos.addScaledVector(mv,sp*L*dt);const tf=Math.atan2(mv.x,mv.z);let df=tf-e.face;df=Math.atan2(Math.sin(df),Math.cos(df));e.face+=df*Math.min(1,dt*12);}
   if(CAMS.fps||AIM.on)e.face=CAMS.yaw;e.g.scale.y=e.crouch?.72:1;
   if(RCV.p>0&&GAME.t-(e.lastShot||-9)>.12){const d=Math.min(RCV.p,dt*1.1);RCV.p-=d;CAMS.pitch+=d*.75;}
   e.spd=L*sp;
-  if(e.spd>.5&&e.pos.y<=.01){e.stepT=(e.stepT||0)-dt;if(e.stepT<=0){e.stepT=crouch||walk?.55:.33;langkah(null,crouch||walk);}}
+  if(e.spd>.5&&e.pos.y<=.01){e.stepT=(e.stepT||0)-dt;if(e.stepT<=0){e.stepT=crouch||walk?.55:e.sprint?.26:.33;langkah(null,crouch||walk);}}
   if((K.Space||IN.jump)&&e.pos.y<=0.001){e.vy=6.5;}IN.jump=false;
   e.vy-=18*dt;e.pos.y=Math.max(0,e.pos.y+e.vy*dt);if(e.pos.y<=0)e.vy=0;
   collide(e.pos,.55,e.pos.y);tlim(e);
@@ -1943,7 +1946,7 @@ requestAnimationFrame(frame);
 /* ================= alur layar ================= */
 function SENS(){return (SAVE.ui&&SAVE.ui.sens)||1;}
 function jeda(){if(!running)return;running=false;document.exitPointerLock&&document.exitPointerLock();
-  $('keys').innerHTML=TOUCH?'Joystick kiri = gerak · geser layar kanan / tombol 🔥 = arahkan<br>🔥 tembak · 🎯 bidik · 🔄 reload · 💣 granat · 🔁 quick switch · 🚶 jalan pelan · 🧎 jongkok · ⤴ lompat · daftar senjata kiri-atas untuk ganti / buang':'WASD gerak · Shift jalan pelan · Ctrl/C jongkok · Spasi lompat<br>Klik kiri tembak · Klik kanan bidik/scope · R reload · G buang senjata<br>1 utama · 2 pistol · 3 jarak dekat · 4 granat · 5 granat asap · Q quick switch<br>E naik kendaraan · B pilih senjata (di spawn) · Tab skor · M mic · N suara tim · V kamera';
+  $('keys').innerHTML=TOUCH?'Joystick kiri = gerak · geser layar kanan / tombol 🔥 = arahkan<br>🔥 tembak · 🎯 bidik · 🔄 reload · 💣 granat · 🔁 quick switch · 🚶 jalan pelan · 🧎 jongkok · ⤴ lompat · daftar senjata kiri-atas untuk ganti / buang':'WASD gerak · W 2× lari · Shift jalan pelan · Ctrl/C jongkok · Spasi lompat<br>Klik kiri tembak · Klik kanan bidik/scope · R reload · G buang senjata<br>1 utama · 2 pistol · 3 jarak dekat · 4 granat · 5 granat asap · Q quick switch<br>E naik kendaraan · B pilih senjata (di spawn) · Tab skor · M mic · N suara tim · V kamera';
   setRender($('setel'),true);
   show('sPause');}
 jeda.re=function(){return;const b=$('sMic');if(b)b.textContent=VOX.open?'🎤 Mic NYALA':'🔇 Mic SENYAP';const c=$('sSpk');if(c)c.textContent=VOX.spk===false?'🔕 Tim mati':'🔊 Tim nyala';};
