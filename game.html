@@ -106,6 +106,13 @@ button{font-family:inherit;cursor:pointer}
 #bZout{right:10px;top:248px;width:42px;height:42px}
 #bPause{left:50%;top:48px;transform:translateX(-50%);width:34px;height:34px;font-size:13px;border-radius:10px}
 #bScore{right:58px;top:200px;width:42px;height:42px;font-size:16px}
+#bMic{left:24px;bottom:176px;width:58px;height:58px;display:none;background:#16a34aaa;font-size:24px}
+.net #bMic{display:flex}
+#vox{position:fixed;left:50%;top:86px;transform:translateX(-50%);background:#000c;border:1px solid #22c55e;color:#bbf7d0;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;z-index:40;display:none;pointer-events:none}
+.code{font-size:34px;font-weight:900;letter-spacing:.3em;color:#fde047;text-align:center}
+.rooms .pl span b{color:#fde047}
+.mic{background:linear-gradient(90deg,#16a34a,#22c55e)!important}
+.mic.rec{background:#dc2626!important}
 .desk #joy,.desk #bJump,.desk #bAct,.desk #bSwap,.desk #bAtk{display:none}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:300px;display:none;pointer-events:auto}
 #board table{width:100%;border-collapse:collapse;font-size:13px}#board td,#board th{padding:5px 8px;text-align:left}#board th{opacity:.7;font-size:11px}
@@ -184,6 +191,7 @@ button{font-family:inherit;cursor:pointer}
   <div class="ctl bt" id="bZout">➖</div>
   <div class="ctl bt" id="bScore">🏆</div>
   <div class="ctl bt" id="bPause">II</div>
+  <div class="ctl bt" id="bMic">🎤</div>
   <div class="panel ctl" id="board"></div>
 </div>
 
@@ -196,10 +204,12 @@ button{font-family:inherit;cursor:pointer}
 
 <div class="scr" id="sEnd"><canvas id="confetti"></canvas><div class="endbox panel" id="endbox"></div></div>
 <div id="err"></div>
+<div id="vox"></div>
 
 <script>
 setTimeout(function(){if(!window.GAME_OK){var e=document.getElementById('err');e.style.display='flex';e.innerHTML='Mesin 3D gagal dimuat.<br>Pastikan HP terhubung ke internet, lalu buka ulang halaman ini.<br><br><button class="btn" onclick="location.reload()">Coba lagi</button>';}},20000);
 </script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -504,7 +514,9 @@ function facadeTex(base,shop){return ctex(128,256,(g,w,h)=>{g.fillStyle=base;g.f
   for(let y=10;y<h-(shop?40:6);y+=32)for(let x=10;x<w;x+=30){g.fillStyle=Math.random()<.25?'#fde68a':(Math.random()<.5?'#1e293b':'#334155');g.fillRect(x,y,18,18);g.fillStyle='#ffffff22';g.fillRect(x,y,18,4);}
   if(shop){g.fillStyle=pick(['#dc2626','#2563eb','#16a34a','#f59e0b']);g.fillRect(0,h-36,w,10);g.fillStyle='#111827';g.fillRect(8,h-26,w-16,26);}});}
 const FACADES=[];
-function buildWorld(){
+function seeded(seed,fn){const R0=Math.random;let a=seed>>>0;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};try{fn();}finally{Math.random=R0;}}
+function buildWorld(){seeded(2026,buildWorld0);}
+function buildWorld0(){
   const s=new THREE.Scene();W.scene=s;
   const sky=ctex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a6ea5');gr.addColorStop(.55,'#9cc3e4');gr.addColorStop(.8,'#f6c98d');gr.addColorStop(1,'#e8a46c');g.fillStyle=gr;g.fillRect(0,0,w,h);});
   s.background=sky;s.fog=new THREE.Fog('#d9c3a5',70,330);
@@ -752,6 +764,10 @@ function fwd(yaw){return new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));}
 function hostile(a,b){return a.team!==b.team;}
 function damage(e,d,from){
   if(e.dead||(GAME&&GAME.over))return;
+  if(NET.on){
+    if(e.net){if(from&&(from===ME||(NET.host&&from.bot)))netEv({t:'hit',to:e.id,dmg:d,by:from.id});return;}
+    if(e.netBot){if(from===ME)netEv({t:'hit',to:e.id,dmg:d,by:ME.id});return;}
+  }
   e.hp-=d;sfx('hit');puff(e.pos.clone().setY(1.3),TX.fire,'#ff4d4d',3,2,.25,.5,true);
   if(e.lbl)e.lbl.draw(e.hp/e.max);
   if(e.player){$('dmg').style.opacity=.7;setTimeout(()=>$('dmg').style.opacity=0,180);}
@@ -763,7 +779,8 @@ function mati(e,from){
   if(e.veh){keluarVeh(e);}
   if(from){from.kills++;feed((from.nama)+' 💥 '+e.nama);if(MODE==='party')GAME.teamKill[from.team]++;}
   e.g.rotation.x=-Math.PI/2;e.g.position.y=.3;
-  if(e.gun&&e.gun.ammo>0){const m=gunPickupMesh(e.gun.t);m.position.copy(e.pos).setY(1);W.scene.add(m);PICK.push({m,t:e.gun.t,p:e.pos.clone(),on:true,ammo:e.gun.ammo,temp:true});}
+  if(NET.on)netEv({t:'die',who:e.id,by:from?from.id:null});
+  if(e.gun&&e.gun.ammo>0&&!NET.on){const m=gunPickupMesh(e.gun.t);m.position.copy(e.pos).setY(1);W.scene.add(m);PICK.push({m,t:e.gun.t,p:e.pos.clone(),on:true,ammo:e.gun.ammo,temp:true});}
   if(MODE==='solo'){
     if(e.player){GAME.nyawa--;updObj();if(GAME.nyawa<=0){setTimeout(()=>selesai(false),1500);}else{banner('KAMU TUMBANG!','Bangkit lagi dalam 3 detik · sisa nyawa '+GAME.nyawa);e.respawn=3;e.respawnAt=GAME.target.pos.clone().add(new THREE.Vector3(0,0,40));}}
     else{GAME.sisa--;if(e===GAME.boss)banner('RAJA TUMBANG!','');setTimeout(()=>{W.scene.remove(e.g);},4000);updObj();cekLevel();}
@@ -774,7 +791,10 @@ function mati(e,from){
   }
 }
 function updParty(){setObj('🏴 '+PARTY.a+' '+GAME.teamKill[0]+' – '+GAME.teamKill[1]+' '+PARTY.b+' · target '+PARTY.targetKill);
-  if(GAME.teamKill[0]>=PARTY.targetKill)setTimeout(()=>selesai(true),1000);else if(GAME.teamKill[1]>=PARTY.targetKill)setTimeout(()=>selesai(false),1000);}
+  if(NET.on&&!NET.host)return;
+  let w=-1;if(GAME.teamKill[0]>=PARTY.targetKill)w=0;else if(GAME.teamKill[1]>=PARTY.targetKill)w=1;
+  if(w>=0)akhiri(w);}
+function akhiri(w){if(GAME.ending)return;GAME.ending=true;if(NET.on)netEv({t:'end',win:w});setTimeout(()=>selesai(w===ME.team),1000);}
 function hidup(e){e.dead=false;e.hp=e.max;e.g.rotation.x=0;e.pos.copy(e.respawnAt||e.home||W.start);if(e.lbl)e.lbl.draw(1);e.gun=null;e.useGun=false;setWeapon(e.g,e.melee);}
 function serang(e,aimDir){
   if(e.cd>0||e.dead)return;
@@ -801,8 +821,9 @@ function serang(e,aimDir){
 }
 function rusak(b,d,from){if(b.dead)return;if(MODE==='party'&&b.base&&((b.idx===5&&from.team===0)||(b.idx===6&&from.team===1)))return;
   if(MODE!=='party'&&b.base&&b.idx>=5)return;
-  b.hp-=d;if(b.label)b.label.draw(b.hp/b.max);puff(new THREE.Vector3(clamp(from.pos.x,b.x0,b.x1),1.5,clamp(from.pos.z,b.z0,b.z1)),TX.smoke,'#9a8a7a',3,2,.6,1);
-  if(b.hp<=0){runtuh(b);if(b.base){feed('🏚️ '+b.nama+' HANCUR!');if(MODE==='solo'){updObj();cekLevel();}else if(MODE==='party')setTimeout(()=>selesai(b.idx===6),1500);}}}
+  if(NET.on&&!NET.host){if(from===ME)netEv({t:'bx',i:BOXES.indexOf(b),d,by:ME.id});return;}
+  b.hp-=d;if(NET.on)netEv({t:'bxhp',i:BOXES.indexOf(b),hp:b.hp});if(b.label)b.label.draw(b.hp/b.max);puff(new THREE.Vector3(clamp(from.pos.x,b.x0,b.x1),1.5,clamp(from.pos.z,b.z0,b.z1)),TX.smoke,'#9a8a7a',3,2,.6,1);
+  if(b.hp<=0){runtuh(b);if(b.base){feed('🏚️ '+b.nama+' HANCUR!');if(MODE==='solo'){updObj();cekLevel();}else if(MODE==='party')akhiri(b.idx===6?0:1);}}}
 function tembak(o,dir,rng,src){
   let best=null,bd=rng;
   for(const t of ENT){if(t===src||t.dead||!hostile(src,t))continue;const c=t.pos.clone().setY(t.boss?2.2:1.1);const v=c.clone().sub(o);const along=v.dot(dir);if(along<0||along>bd)continue;
@@ -818,7 +839,7 @@ function aiUpdate(e,dt){
   if(e.lastHit&&!e.lastHit.dead)bd=Math.max(bd,60);
   for(const t of ENT){if(t.dead||!hostile(e,t))continue;const d=t.pos.distanceTo(e.pos);if(d<bd){bd=d;tgt=t;}}
   // ambil senjata api terdekat (mode duel/party)
-  if(!e.gun&&MODE!=='solo'){let pp=null,pd=25;for(const p of PICK){if(!p.on)continue;const d=p.p.distanceTo(e.pos);if(d<pd){pd=d;pp=p;}}if(pp&&(!tgt||bd>12)){gerak(e,pp.p,dt,1);return;}}
+  if(!e.gun&&MODE!=='solo'){let pp=null,pd=25;for(const p of PICK){if(!p.on)continue;const d=p.p.distanceTo(e.pos);if(d<pd){pd=d;pp=p;}}if(pp&&(!tgt||bd>12)){if(pd<1.8){ambilGun(pp,e);}else gerak(e,pp.p,dt,1);return;}}
   if(tgt){
     const gun=e.gun&&e.gun.ammo>0;if(gun&&!e.useGun){e.useGun=true;setWeapon(e.g,e.gun.t);}
     const want=gun?14:(WEAP[e.melee]||WEAP.tinju).rng*(e.boss?1.8:.8);
@@ -869,6 +890,181 @@ function camUpdate(dt){
   W.sun.position.set(tgt.x+40,90,tgt.z+30);W.sun.target.position.set(tgt.x,0,tgt.z);
 }
 
+/* ================= ONLINE (MQTT) ================= */
+const NET={on:false,cli:null,ok:false,room:null,host:false,id:PID,players:{},info:null,rooms:{},started:false,team:0,cfg:{mode:'party',a:'SAMADHIA',b:'LAWAN',target:15,bots:2},lastS:0,lastB:0,lastChk:0,status:''};
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const TP='samadhiawar-v1-x7k2/';
+function netStatus(t){NET.status=t;const e=$('netSt');if(e)e.textContent=t;}
+function netConnect(cb){
+  if(NET.cli&&NET.ok){cb&&cb();return;}
+  if(NET.cli){if(cb)NET.pend=cb;return;}
+  if(!window.mqtt){netStatus('❌ Modul online gagal dimuat. Cek internet lalu buka ulang.');return;}
+  let bi=0;
+  const tryB=()=>{netStatus('⏳ Menghubungkan ke server online…');
+    const c=mqtt.connect(BROKERS[bi],{clientId:'sw_'+PID+'_'+Math.random().toString(36).slice(2,7),clean:true,connectTimeout:8000,reconnectPeriod:3000,keepalive:30});
+    NET.cli=c;let done=false;
+    c.on('connect',()=>{done=true;NET.ok=true;netStatus('🟢 Terhubung ke server online');c.subscribe(TP+'lobby/+');if(NET.room)c.subscribe(TP+'r/'+NET.room+'/#');if(cb){const f=cb;cb=null;f();}if(NET.pend){const f=NET.pend;NET.pend=null;f();}if(lobbyOn())renderOnline();});
+    c.on('message',netMsg);
+    c.on('close',()=>{if(NET.ok){NET.ok=false;netStatus('🔴 Koneksi terputus, menyambung ulang…');}});
+    c.on('error',()=>{});
+    setTimeout(()=>{if(!done&&bi<BROKERS.length-1){try{c.end(true);}catch(e){}bi++;tryB();}},9000);
+  };tryB();
+}
+function pub(t,o,ret){if(NET.cli&&NET.ok)NET.cli.publish(TP+t,o==null?'':JSON.stringify(o),{qos:0,retain:!!ret});}
+function netEv(o){o.src=NET.id;pub('r/'+NET.room+'/e',o);}
+function lobbyOn(){return $('sMode').classList.contains('on')&&MSEL==='online';}
+function byId(id){return ENT.find(e=>e.id===id);}
+function hello(){if(!NET.room)return;pub('r/'+NET.room+'/hello',{id:NET.id,nama:SAVE.nama,team:NET.team,char:CH});}
+function daftarPemain(){const now=Date.now();const l=[{id:NET.id,nama:SAVE.nama,team:NET.team,char:CH,host:true}];
+  Object.values(NET.players).forEach(p=>{if(now-p.ts<9000)l.push({id:p.id,nama:p.nama,team:p.team,char:p.char});});
+  const max=NET.cfg.mode==='duel'?2:10;const out=l.slice(0,max);if(NET.cfg.mode==='duel'&&out[1])out[1].team=1-out[0].team;return out;}
+function hostInfo(){if(!NET.host||!NET.room)return;const pl=daftarPemain();
+  NET.info={host:NET.id,hostNama:SAVE.nama,cfg:NET.cfg,players:pl.map(p=>({id:p.id,nama:p.nama,team:p.team})),started:NET.started};
+  pub('r/'+NET.room+'/info',NET.info,true);
+  pub('lobby/'+NET.room,{code:NET.room,host:SAVE.nama,n:pl.length,mode:NET.cfg.mode,started:NET.started,ts:Date.now()},true);
+  if(lobbyOn())renderOnline();}
+setInterval(()=>{if(!NET.ok||!NET.room)return;hello();if(NET.host)hostInfo();},2000);
+function buatRoom(){netConnect(()=>{NET.room=String(1000+Math.floor(Math.random()*9000));NET.host=true;NET.players={};NET.team=0;NET.cli.subscribe(TP+'r/'+NET.room+'/#');hello();hostInfo();renderOnline();});}
+function masukRoom(code){code=String(code||'').trim();if(!/^\d{4}$/.test(code))return alert('Kode room 4 angka.');
+  netConnect(()=>{if(NET.room)keluarRoom(true);NET.room=code;NET.host=false;NET.info=null;NET.team=0;NET.cli.subscribe(TP+'r/'+code+'/#');hello();renderOnline();
+    setTimeout(()=>{if(NET.room===code&&!NET.info){alert('Room '+code+' tidak ditemukan atau host sedang offline.');keluarRoom();}},7000);});}
+function keluarRoom(diam){if(!NET.room)return;pub('r/'+NET.room+'/bye',{id:NET.id});
+  if(NET.host){pub('r/'+NET.room+'/info',null,true);pub('lobby/'+NET.room,null,true);}
+  try{NET.cli.unsubscribe(TP+'r/'+NET.room+'/#');}catch(e){}NET.room=null;NET.host=false;NET.info=null;NET.players={};NET.on=false;document.body.classList.remove('net');if(!diam)renderOnline();}
+function netMsg(topic,buf){
+  const t=topic.slice(TP.length);let m=null;const str=buf.toString();if(str){try{m=JSON.parse(str);}catch(e){return;}}
+  if(t.indexOf('lobby/')===0){const code=t.slice(6);if(!m)delete NET.rooms[code];else NET.rooms[code]=m;if(lobbyOn()&&!NET.room)renderOnline();return;}
+  const p=t.split('/');if(p[0]!=='r'||p[1]!==NET.room)return;const k=p[2];
+  if(k==='info'){if(NET.host)return;
+    if(!m){const wasIn=!!NET.info;NET.info=null;if(GAME&&NET.on&&!GAME.over){banner('Host menutup room','');setTimeout(()=>selesai(null),1500);}else if(wasIn){alert('Room ditutup oleh host.');keluarRoom();}return;}
+    NET.info=m;NET.cfg=m.cfg;if(lobbyOn())renderOnline();return;}
+  if(k==='hello'){if(m.id===NET.id)return;const old=NET.players[m.id];NET.players[m.id]=Object.assign(m,{ts:Date.now()});if(NET.host&&!old)hostInfo();return;}
+  if(k==='bye'){if(m.id===NET.id)return;delete NET.players[m.id];if(NET.host)hostInfo();const e=byId(m.id);if(e&&e.net)netGone(e);if(NET.info&&m.id===NET.info.host&&GAME&&!GAME.over){banner('Host keluar','');setTimeout(()=>selesai(null),1500);}return;}
+  if(k==='s'){if(p[3]===NET.id||!m)return;netState(p[3],m);return;}
+  if(k==='b'){if(NET.host||!m)return;netBots(m);return;}
+  if(k==='e'&&m){if(m.src===NET.id)return;netEvent(m);}
+}
+function netStart(){
+  const pl=daftarPemain();
+  if(pl.length<2&&NET.cfg.bots<1)return alert('Minimal 2 pemain, atau tambahkan bot.');
+  const bots=[];if(NET.cfg.mode!=='duel'){const cnt=[0,0];pl.forEach(p=>cnt[p.team]++);
+    for(let i=0;i<NET.cfg.bots&&pl.length+bots.length<10;i++){const tm=cnt[0]<=cnt[1]?0:1;cnt[tm]++;bots.push({id:'bot'+i,nama:'🤖 '+NAMA_BOT[i%NAMA_BOT.length],team:tm,char:charAcak()});}}
+  const st={t:'start',seed:Math.floor(Math.random()*1e9),cfg:NET.cfg,players:pl.map(p=>({id:p.id,nama:p.nama,team:p.team,char:p.char||charAcak()})),bots};
+  NET.started=true;hostInfo();netEv(st);mulaiOnline(st);
+}
+function mulaiOnline(st){
+  const me=st.players.find(p=>p.id===NET.id);if(!me){alert('Room penuh, kamu tidak ikut ronde ini.');return;}
+  MODE='party';NET.on=true;NET.started=true;document.body.classList.add('net');
+  PARTY.a=st.cfg.a||'TIM A';PARTY.b=st.cfg.b||'TIM B';PARTY.targetKill=st.cfg.target||15;
+  show('sGame');$('ban').style.opacity=1;$('ban').innerHTML='MEMUAT KOTA…';
+  setTimeout(()=>{
+    if(!W.built)buildWorld();resetWorld();seeded(st.seed,()=>{sebarPickup();parkir();});
+    GAME={t:0,over:false,levelIdx:0,nyawa:3,teamKill:[0,0],feed:[],online:true};
+    const spot=(tm,i)=>{const b=BASES[tm===0?5:6];return new THREE.Vector3(b.pos.x+(tm===0?14:-14)+(i%3)*2,0,b.pos.z-14-Math.floor(i/3)*2);};
+    const idx=[0,0];
+    st.players.forEach(p=>{const i=idx[p.team]++;
+      if(p.id===NET.id){ME=spawnChar(Object.assign({},CH),p.team,SAVE.nama,{player:true,hp:150});ME.id=NET.id;ME.pos.copy(spot(p.team,i));ME.respawnAt=spot(p.team,i);}
+      else{const e=spawnChar(p.char,p.team,p.nama,{hp:150});e.ai=false;e.net=true;e.id=p.id;e.pos.copy(spot(p.team,i));e.tgt=e.pos.clone();e.tface=0;e.seen=Date.now();}});
+    st.bots.forEach(b=>{const i=idx[b.team]++;const e=spawnChar(b.char,b.team,b.nama,{speed:4.8});e.id=b.id;e.bot=true;e.pos.copy(spot(b.team,i));e.respawnAt=spot(b.team,i);e.home=BASES[b.team===0?5:6].pos.clone();e.aggro=999;e.tim=true;
+      if(!NET.host){e.ai=false;e.netBot=true;e.tgt=e.pos.clone();e.tface=0;}});
+    BASES[5].label.draw(1);BASES[6].label.draw(1);
+    const tg0=BASES[ME.team===0?6:5].pos;CAMS.pitch=.32;CAMS.yaw=Math.atan2(tg0.x-ME.pos.x,tg0.z-ME.pos.z);ME.face=CAMS.yaw;
+    updParty();banner('ONLINE BATTLE','Kamu di TIM '+(ME.team===0?PARTY.a:PARTY.b));
+    $('who').textContent=SAVE.nama+' · LV '+level();sfx('start');updHud();running=true;last=performance.now();
+  },60);
+}
+function netTick(dt){
+  const now=performance.now();if(!ME||!GAME||GAME.over)return;
+  if(now-NET.lastS>120){NET.lastS=now;const v=ME.veh?[VEH.indexOf(ME.veh),+ME.veh.g.position.x.toFixed(2),+ME.veh.g.position.z.toFixed(2),+ME.veh.yaw.toFixed(3)]:0;
+    pub('r/'+NET.room+'/s/'+NET.id,{p:[+ME.pos.x.toFixed(2),+ME.pos.y.toFixed(2),+ME.pos.z.toFixed(2)],f:+ME.face.toFixed(3),s:+ME.spd.toFixed(1),a:ME.atk>.5?1:0,g:ME.useGun&&ME.gun?ME.gun.t:0,h:Math.round(ME.hp),d:ME.dead?1:0,v});}
+  if(NET.host&&now-NET.lastB>150){NET.lastB=now;const l=ENT.filter(e=>e.bot).map(e=>[e.id,+e.pos.x.toFixed(2),+e.pos.z.toFixed(2),+e.face.toFixed(3),+e.spd.toFixed(1),e.atk>.5?1:0,Math.round(e.hp),e.dead?1:0,e.useGun&&e.gun?e.gun.t:0]);if(l.length)pub('r/'+NET.room+'/b',{l});}
+  if(now-NET.lastChk>1000){NET.lastChk=now;const t=Date.now();ENT.filter(e=>e.net&&t-e.seen>9000).forEach(netGone);
+    if(!NET.host&&NET.info&&GAME&&!GAME.over){const h=byId(NET.info.host);if(h&&t-h.seen>12000){banner('Host terputus','');setTimeout(()=>selesai(null),1500);GAME.ending=true;}}}
+}
+function netGone(e){feed('🚪 '+e.nama+' keluar');W.scene.remove(e.g);ENT=ENT.filter(x=>x!==e);VEH.forEach(v=>{if(v.netDriver===e.id)v.netDriver=null;});}
+function terapkanVisual(e,dead,gun,hp,atk){
+  if(hp!=null&&e.hp!==hp){e.hp=hp;if(e.lbl)e.lbl.draw(Math.max(0,hp)/e.max);}
+  if(atk&&e.atk<=0)e.atk=1;
+  const gw=gun||0;if(gw!==(e.netGun||0)){e.netGun=gw;e.useGun=!!gw;e.gun=gw?{t:gw,ammo:99}:null;setWeapon(e.g,gw||e.melee);}
+  if(dead&&!e.dead){e.dead=true;e.g.rotation.x=-Math.PI/2;e.g.position.y=.3;}
+  else if(!dead&&e.dead){e.dead=false;e.g.rotation.x=0;if(e.lbl)e.lbl.draw(1);}
+}
+function netState(id,m){const e=byId(id);if(!e||!e.net)return;e.seen=Date.now();
+  const wasDead=e.dead;e.tgt=new THREE.Vector3(m.p[0],m.p[1],m.p[2]);e.tface=m.f;e.spd=m.s;
+  terapkanVisual(e,m.d,m.g,m.h,m.a);if(wasDead&&!m.d)e.pos.copy(e.tgt);
+  VEH.forEach(v=>{if(v.netDriver===id&&(!m.v||VEH[m.v[0]]!==v))v.netDriver=null;});
+  if(m.v){const v=VEH[m.v[0]];if(v){v.netDriver=id;v.g.position.x=m.v[1];v.g.position.z=m.v[2];v.yaw=m.v[3];v.g.rotation.y=m.v[3];}e.g.visible=false;}else e.g.visible=true;
+}
+function netBots(m){m.l.forEach(r=>{const e=byId(r[0]);if(!e||!e.netBot)return;const wasDead=e.dead;e.tgt=new THREE.Vector3(r[1],0,r[2]);e.tface=r[3];e.spd=r[4];terapkanVisual(e,r[7],r[8],r[6],r[5]);if(wasDead&&!r[7])e.pos.copy(e.tgt);});}
+function netEvent(m){
+  if(m.t==='voice'){putarSuara(m);return;}
+  if(m.t==='start'){if(!NET.host&&!(GAME&&!GAME.over))mulaiOnline(m);return;}
+  if(!GAME||!NET.on)return;
+  if(m.t==='hit'){if(m.to===NET.id)damage(ME,m.dmg,byId(m.by));else if(NET.host){const e=byId(m.to);if(e&&e.bot)damage(e,m.dmg,byId(m.by));}return;}
+  if(m.t==='die'){const e=byId(m.who);if(!e)return;if(!e.dead){e.dead=true;e.g.rotation.x=-Math.PI/2;e.g.position.y=.3;}e.deaths++;e.hp=0;if(e.lbl)e.lbl.draw(0);
+    const k=byId(m.by);if(k){k.kills++;GAME.teamKill[k.team]++;feed(k.nama+' 💥 '+e.nama);}updParty();return;}
+  if(m.t==='bx'){if(NET.host){const b=BOXES[m.i];if(b)rusak(b,m.d,byId(m.by)||ME);}return;}
+  if(m.t==='bxhp'){const b=BOXES[m.i];if(!b||b.dead)return;b.hp=m.hp;if(b.label)b.label.draw(Math.max(0,b.hp)/b.max);if(b.hp<=0){runtuh(b);if(b.base)feed('🏚️ '+b.nama+' HANCUR!');}return;}
+  if(m.t==='pickReq'){if(!NET.host)return;const p=PICK[m.i],e=byId(m.by);if(p&&p.on&&e)ambilGun(p,e);return;}
+  if(m.t==='pick'){const p=PICK[m.i];if(!p)return;if(p.on){p.on=false;W.scene.remove(p.m);}const e=byId(m.who);if(e===ME)beriGun(p,ME);return;}
+  if(m.t==='end'){if(!GAME.over){GAME.ending=true;setTimeout(()=>selesai(m.win===ME.team),800);}return;}
+}
+document.addEventListener('visibilitychange',()=>{});
+addEventListener('pagehide',()=>{if(NET.room)keluarRoom(true);});
+/* ---- voice (push-to-talk) ---- */
+const VOX={rec:null,stream:null,chunks:[],timer:null};
+let voxT=null;function voxShow(t,ms){const e=$('vox');e.textContent=t;e.style.display='block';clearTimeout(voxT);voxT=setTimeout(()=>e.style.display='none',ms||2500);}
+async function micStart(){
+  if(!NET.room)return alert('Masuk room dulu untuk bicara ke tim.');
+  if(!navigator.mediaDevices||!window.MediaRecorder)return alert('HP ini belum mendukung rekam suara di browser.');
+  try{if(!VOX.stream)VOX.stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){alert('Izinkan akses mikrofon untuk bicara ke tim.');return;}
+  if(VOX.rec&&VOX.rec.state==='recording')return;
+  const types=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];let mt='';for(const t of types){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break;}}
+  VOX.chunks=[];VOX.rec=new MediaRecorder(VOX.stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:undefined);
+  VOX.rec.ondataavailable=e=>{if(e.data&&e.data.size)VOX.chunks.push(e.data);};
+  VOX.rec.onstop=()=>{const b=new Blob(VOX.chunks,{type:VOX.rec.mimeType||mt||'audio/webm'});document.querySelectorAll('.mic,#bMic').forEach(x=>x.classList.remove('rec'));
+    if(b.size<1200){voxShow('Tahan tombol 🎤 lebih lama');return;}if(b.size>240000){voxShow('Suara terlalu panjang');return;}
+    const fr=new FileReader();fr.onload=()=>{netEv({t:'voice',nama:SAVE.nama,team:ME?ME.team:NET.team,data:String(fr.result)});voxShow('📤 Suara terkirim ke tim');};fr.readAsDataURL(b);};
+  VOX.rec.start();document.querySelectorAll('.mic,#bMic').forEach(x=>x.classList.add('rec'));voxShow('🎤 Bicara… lepas untuk kirim',9000);clearTimeout(VOX.timer);VOX.timer=setTimeout(micStop,8000);
+}
+function micStop(){clearTimeout(VOX.timer);if(VOX.rec&&VOX.rec.state==='recording')VOX.rec.stop();}
+function putarSuara(m){try{const a=new Audio(m.data);a.play().catch(()=>{});voxShow('🔊 '+m.nama+' bicara',4000);}catch(e){}}
+function holdMic(el){el.addEventListener('touchstart',e=>{e.preventDefault();micStart();},{passive:false});el.addEventListener('touchend',e=>{e.preventDefault();micStop();});el.addEventListener('mousedown',e=>{e.stopPropagation();micStart();});el.addEventListener('mouseup',()=>micStop());el.addEventListener('mouseleave',()=>micStop());}
+/* ---- lobby UI ---- */
+function renderOnline(){
+  const cfg=$('cfg');if(!lobbyOn())return;const ae=document.activeElement;if(ae&&cfg.contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='SELECT'))return;
+  if(!NET.cli)netConnect();
+  let h='<div id="netSt" style="font-size:12px;opacity:.85;margin-bottom:8px">'+esc(NET.status||'')+'</div>';
+  if(!NET.room){
+    const now=Date.now();const rooms=Object.values(NET.rooms).filter(r=>r&&!r.started&&Math.abs(now-r.ts)<30000);
+    h+='<button class="btn" id="oBuat" style="width:100%">➕ Buat Room Baru (kamu jadi host)</button>'+
+      '<label>Masuk dengan kode room</label><div style="display:flex;gap:6px"><input id="oKode" inputmode="numeric" maxlength="4" placeholder="4 angka" style="flex:1"><button class="btn bl" id="oMasuk" style="padding:8px 14px">Masuk</button></div>'+
+      '<label>Room yang sedang buka</label><div class="rooms">'+(rooms.length?rooms.map(r=>'<div class="pl"><span><b>'+esc(r.code)+'</b> · host '+esc(r.host)+' · '+r.n+' pemain · '+(r.mode==='duel'?'Duel':'Party')+'</span><button data-room="'+esc(r.code)+'">Masuk</button></div>').join(''):'<div style="font-size:12px;opacity:.7">Belum ada room. Buat room lalu bagikan kodenya ke tim.</div>')+'</div>'+
+      '<div style="font-size:11px;opacity:.65;margin-top:10px">Server online gratis bersifat publik: jangan kirim informasi rahasia lewat suara.</div>';
+    cfg.innerHTML=h;
+    $('oBuat').onclick=buatRoom;$('oMasuk').onclick=()=>masukRoom($('oKode').value);cfg.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>masukRoom(b.dataset.room));
+    return;
+  }
+  const info=NET.host?NET.info:NET.info;const c=NET.cfg;const pl=info?info.players:[];
+  const link=location.origin+location.pathname+'?room='+NET.room;
+  h+='<div class="code">'+esc(NET.room)+'</div><div style="text-align:center;font-size:12px;opacity:.8;margin-bottom:6px">Kode room · '+(NET.host?'kamu host':'host: '+esc(info?info.hostNama:'…'))+'</div>'+
+    '<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#16a34a" target="_blank" href="https://wa.me/?text='+encodeURIComponent('Ayo main SAMADHIA WAR! Kode room: '+NET.room+' → '+link)+'">📲 Ajak tim lewat WhatsApp</a>';
+  if(NET.host){h+='<div class="teams" style="margin-top:8px"><div><label>Mode</label><select id="oMode"><option value="party"'+(c.mode==='party'?' selected':'')+'>Party 2 tim (maks 10)</option><option value="duel"'+(c.mode==='duel'?' selected':'')+'>Duel 1 vs 1</option></select></div><div><label>Target kill</label><select id="oT">'+[5,10,15,25].map(n=>'<option'+(n===c.target?' selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
+    '<div class="teams"><div><label>Nama Tim A</label><input id="oA" maxlength="14" value="'+esc(c.a)+'"></div><div><label>Nama Tim B</label><input id="oB" maxlength="14" value="'+esc(c.b)+'"></div></div>'+
+    (c.mode==='party'?'<label>Tambah bot pengisi</label><select id="oBot">'+[0,1,2,3,4,6,8].map(n=>'<option'+(n===c.bots?' selected':'')+'>'+n+'</option>').join('')+'</select>':'');}
+  const col=(tm)=>pl.filter(p=>p.team===tm).map(p=>'<div class="pl"><span>'+(info&&p.id===info.host?'👑 ':'')+esc(p.nama)+(p.id===NET.id?' (kamu)':'')+'</span>'+(p.id===NET.id&&c.mode==='party'?'<button id="oPindah">⇄ Pindah</button>':'')+'</div>').join('')||'<div style="font-size:12px;opacity:.6">kosong</div>';
+  h+='<div class="teams" style="margin-top:10px"><div class="tm"><h4 style="color:#60a5fa">🔵 '+esc(c.a)+'</h4>'+col(0)+'</div><div class="tm"><h4 style="color:#f87171">🔴 '+esc(c.b)+'</h4>'+col(1)+'</div></div>'+
+    '<div style="font-size:12px;opacity:.8;margin:8px 0">'+(NET.host?'Tekan ▶ MAIN di bawah untuk mulai saat semua sudah masuk.':'⏳ Menunggu host menekan MAIN…')+'</div>'+
+    '<div style="display:flex;gap:8px"><button class="btn mic" id="oMic" style="flex:2">🎤 Tahan untuk bicara</button><button class="btn gr" id="oKeluar" style="flex:1">Keluar room</button></div>';
+  cfg.innerHTML=h;
+  holdMic($('oMic'));$('oKeluar').onclick=()=>keluarRoom();
+  const pd=$('oPindah');if(pd)pd.onclick=()=>{NET.team=1-NET.team;hello();if(NET.host)hostInfo();else{const me=pl.find(p=>p.id===NET.id);if(me)me.team=NET.team;renderOnline();}};
+  if(NET.host){$('oMode').onchange=e=>{NET.cfg.mode=e.target.value;if(NET.cfg.mode==='duel')NET.cfg.target=5;hostInfo();};$('oT').onchange=e=>{NET.cfg.target=+e.target.value;hostInfo();};
+    $('oA').onchange=e=>{NET.cfg.a=e.target.value.trim()||'TIM A';hostInfo();};$('oB').onchange=e=>{NET.cfg.b=e.target.value.trim()||'TIM B';hostInfo();};
+    const ob=$('oBot');if(ob)ob.onchange=e=>{NET.cfg.bots=+e.target.value;hostInfo();};}
+}
+holdMic($('bMic'));
+const QROOM=(location.search.match(/[?&]room=(\d{4})/)||[])[1];
 /* ================= input ================= */
 const K={},JOY={x:0,y:0,id:null},IN={atk:false,jump:false,act:false};
 addEventListener('keydown',e=>{K[e.code]=true;if(!running)return;
@@ -906,10 +1102,13 @@ hold('bJump',()=>IN.jump=true);
 hold('bAct',()=>aksi());hold('bSwap',()=>gantiSenjata());
 hold('bZin',()=>zoom(.8));hold('bZout',()=>zoom(1.25));
 hold('bPause',()=>jeda());hold('bScore',()=>papan(!$('board').style.display||$('board').style.display==='none'),null);
+function ambilGun(p,e){if(!p.on)return;p.on=false;W.scene.remove(p.m);if(NET.on&&NET.host)netEv({t:'pick',i:PICK.indexOf(p),who:e.id});beriGun(p,e);}
+function beriGun(p,e){const G=GUNS[p.t];if(e.gun&&e.gun.t===p.t)e.gun.ammo+=p.ammo||G.ammo;else e.gun={t:p.t,ammo:p.ammo||G.ammo};e.useGun=true;setWeapon(e.g,p.t);
+  if(e===ME){sfx('pick');feed('🔫 '+G.n+' didapat!');updHud();}}
 function aksi(){
   if(!ME||ME.dead)return;
   if(ME.veh){keluarVeh(ME);return;}
-  let bv=null,bd=4;for(const v of VEH){if(v.driver)continue;const d=v.g.position.distanceTo(ME.pos);if(d<bd+Math.max(v.hx,v.hz)){bd=d;bv=v;}}
+  let bv=null,bd=4;for(const v of VEH){if(v.driver||v.netDriver)continue;const d=v.g.position.distanceTo(ME.pos);if(d<bd+Math.max(v.hx,v.hz)){bd=d;bv=v;}}
   if(bv)masukVeh(ME,bv);
 }
 function gantiSenjata(){if(!ME||ME.veh)return;if(ME.gun&&ME.gun.ammo>0){ME.useGun=!ME.useGun;setWeapon(ME.g,ME.useGun?ME.gun.t:ME.melee);updHud();}}
@@ -936,11 +1135,12 @@ function playerUpdate(dt){
   collide(e.pos,.55,e.pos.y);
   if(IN.atk||mouseDown){const aim=new THREE.Vector3();cam.getWorldDirection(aim);if(e.useGun){e.face=Math.atan2(aim.x,aim.z);}else{let nt=null,nd=4.2;for(const t of ENT){if(t.dead||!hostile(e,t))continue;const q=t.pos.distanceTo(e.pos)-(t.boss?1.5:0);if(q<nd){nd=q;nt=t;}}if(nt)e.face=Math.atan2(nt.pos.x-e.pos.x,nt.pos.z-e.pos.z);else if(L<.05)e.face=CAMS.yaw;}serang(e,e.useGun?aim:null);updHud();}
   // pickup
-  for(const p of PICK){if(!p.on)continue;if(p.p.distanceTo(e.pos)<1.8){p.on=false;W.scene.remove(p.m);sfx('pick');
-    const G=GUNS[p.t];if(e.gun&&e.gun.t===p.t)e.gun.ammo+=p.ammo||G.ammo;else e.gun={t:p.t,ammo:p.ammo||G.ammo};e.useGun=true;setWeapon(e.g,p.t);feed('🔫 '+G.n+' didapat!');updHud();}}
+  for(const p of PICK){if(!p.on)continue;if(p.p.distanceTo(e.pos)<1.8){
+    if(NET.on&&!NET.host){if(!p.req||performance.now()-p.req>1500){p.req=performance.now();netEv({t:'pickReq',i:PICK.indexOf(p),by:ME.id});}continue;}
+    ambilGun(p,e);}}
   for(const h of HEAL){if(!h.on)continue;if(h.p.distanceTo(e.pos)<1.6&&e.hp<e.max){h.on=false;h.m.visible=false;h.t=25;e.hp=Math.min(e.max,e.hp+40);sfx('pick');feed('🍛 Nasi bungkus +40 HP');}}
   // hint kendaraan
-  let near=null;for(const v of VEH){if(!v.driver&&v.g.position.distanceTo(e.pos)<4+Math.max(v.hx,v.hz))near=v;}
+  let near=null;for(const v of VEH){if(!v.driver&&!v.netDriver&&v.g.position.distanceTo(e.pos)<4+Math.max(v.hx,v.hz))near=v;}
   const h=$('hint');if(near){h.style.display='block';h.textContent=(TOUCH?'Tekan E':'Tekan E')+' untuk naik '+near.nm;}else h.style.display='none';
 }
 function frame(now){requestAnimationFrame(frame);tick(now);}
@@ -955,11 +1155,12 @@ function tick(now){
   if(!running||!GAME)return;
   GAME.t+=dt;
   playerUpdate(dt);
-  for(const e of ENT){if(e.ai)aiUpdate(e,dt);if(e.cd>0)e.cd-=dt;if(e.atk>0)e.atk=Math.max(0,e.atk-dt*3.2);e.t+=dt*(e.spd>0.1?1:0.3);
+  for(const e of ENT){if(e.ai)aiUpdate(e,dt);else if((e.net||e.netBot)&&e.tgt&&!e.dead){const k=Math.min(1,dt*10);e.pos.x+=(e.tgt.x-e.pos.x)*k;e.pos.z+=(e.tgt.z-e.pos.z)*k;e.pos.y+=(e.tgt.y-e.pos.y)*k;let df=e.tface-e.face;df=Math.atan2(Math.sin(df),Math.cos(df));e.face+=df*k;}if(e.cd>0)e.cd-=dt;if(e.atk>0)e.atk=Math.max(0,e.atk-dt*3.2);e.t+=dt*(e.spd>0.1?1:0.3);
     if(!e.dead&&!e.veh){e.g.rotation.y=e.face;animChar(e.g,e.t,e.spd,e.atk,e.useGun&&e.gun);}}
   // pemisahan
   for(let i=0;i<ENT.length;i++)for(let j=i+1;j<ENT.length;j++){const a=ENT[i],b=ENT[j];if(a.dead||b.dead||a.veh||b.veh)continue;const dx=a.pos.x-b.pos.x,dz=a.pos.z-b.pos.z,d=Math.hypot(dx,dz),m=(a.boss||b.boss)?1.8:.9;if(d<m&&d>0){const p=(m-d)/2;a.pos.x+=dx/d*p;a.pos.z+=dz/d*p;b.pos.x-=dx/d*p;b.pos.z-=dz/d*p;}}
-  for(const v of VEH)if(!v.driver)vehUpdate(v,dt,null);
+  for(const v of VEH)if(!v.driver&&!v.netDriver)vehUpdate(v,dt,null);
+  if(NET.on)netTick(dt);
   for(const p of PICK)if(p.on){p.m.rotation.y+=dt*2;p.m.position.y=1+Math.sin(GAME.t*3)*.15;}
   for(const h of HEAL){if(!h.on){h.t-=dt;if(h.t<=0){h.on=true;h.m.visible=true;}}else h.m.rotation.y+=dt;}
   for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.life-=dt;const k=f.life/f.max;
@@ -979,7 +1180,7 @@ function hudTick(){
   $('feed').innerHTML=GAME.feed.map(f=>esc(f.t)).join('<br>');
   // kompas ke target
   let tg=null;if(MODE==='solo'&&GAME.target)tg=GAME.boss&&!GAME.boss.dead?GAME.boss.pos:GAME.target.pos;
-  else if(MODE==='party')tg=BASES[6].pos;else{const o=ENT.find(x=>!x.player&&!x.dead);if(o)tg=o.pos;}
+  else if(MODE==='party')tg=BASES[ME.team===0?6:5].pos;else{const o=ENT.find(x=>!x.player&&!x.dead);if(o)tg=o.pos;}
   const c=$('comp');if(c&&tg){const a=Math.atan2(tg.x-ME.pos.x,tg.z-ME.pos.z)-CAMS.yaw;c.style.transform='rotate('+(-a*180/Math.PI)+'deg)';c.title=Math.round(tg.distanceTo(ME.pos))+' m';}
   minimap(tg);
 }
@@ -1000,18 +1201,19 @@ requestAnimationFrame(frame);
 
 /* ================= alur layar ================= */
 function jeda(){if(!running)return;running=false;document.exitPointerLock&&document.exitPointerLock();
-  $('keys').innerHTML=TOUCH?'Joystick kiri = jalan · geser layar kanan = kamera · cubit = zoom<br>👊 serang · ⤴ lompat/rem · E naik/turun kendaraan · 🔁 ganti senjata':'WASD jalan · Shift lari · Spasi lompat/rem · Klik serang/tembak<br>E naik/turun kendaraan · Q ganti senjata · Scroll / + − zoom · Tab skor';
+  $('keys').innerHTML=TOUCH?'Joystick kiri = jalan · geser layar kanan = kamera · cubit = zoom<br>👊 serang · ⤴ lompat/rem · E naik/turun kendaraan · 🔁 ganti senjata':'WASD jalan · Shift lari · Spasi lompat/rem · Klik serang/tembak<br>E naik/turun kendaraan · Q ganti senjata · Scroll / + − zoom · Tab skor'+(NET.on?'<br>🎤 tahan tombol mic untuk bicara ke tim':'');
   show('sPause');}
 function selesai(menang){
   if(!GAME||GAME.over)return;GAME.over=true;running=false;document.exitPointerLock&&document.exitPointerLock();
   const xp=ME.kills*12+(menang?150:30);SAVE.xp+=xp;SAVE.kills+=ME.kills;SAVE.main++;if(menang)SAVE.menang++;simpan();
   const rows=ENT.filter(e=>MODE!=='solo'||e.player).slice().sort((a,b)=>b.kills-a.kills);const mvp=rows[0];
-  const judul=menang?'VICTORY':'KALAH';
-  const sub=MODE==='party'?(menang?'TIM '+PARTY.a+' MENANG!':'TIM '+PARTY.b+' MENANG'):(MODE==='duel'?(menang?'Kamu juara duel!':'Lawanmu lebih kuat kali ini'):(menang?'Raja Panci Gosong telah dikalahkan!':'Pasukan Kegelapan masih berkuasa'));
+  const judul=menang==null?'SELESAI':(menang?'VICTORY':'KALAH');
+  const tmA=ME.team===0?PARTY.a:PARTY.b,tmB=ME.team===0?PARTY.b:PARTY.a;
+  const sub=menang==null?'Permainan dihentikan':MODE==='party'?(menang?'TIM '+tmA+' MENANG!':'TIM '+tmB+' MENANG'):(MODE==='duel'?(menang?'Kamu juara duel!':'Lawanmu lebih kuat kali ini'):(menang?'Raja Panci Gosong telah dikalahkan!':'Pasukan Kegelapan masih berkuasa'));
   $('endbox').innerHTML='<div class="vic"'+(menang?'':' style="background:linear-gradient(#9ca3af,#374151);-webkit-background-clip:text;background-clip:text"')+'>'+judul+'</div><div style="font-weight:800;margin-top:4px">'+esc(sub)+'</div>'+
    '<table><tr><th>Pemain</th><th>Kill</th><th>Mati</th></tr>'+rows.map(e=>'<tr><td'+(e===mvp?' class="mvp"':'')+'>'+(e===mvp?'👑 ':'')+esc(e.nama)+(e===mvp?' · KILL TERBANYAK':'')+'</td><td>'+e.kills+'</td><td>'+e.deaths+'</td></tr>').join('')+'</table>'+
    '<div style="font-size:13px;margin-bottom:12px">⏱ '+Math.floor(GAME.t/60)+' mnt '+Math.floor(GAME.t%60)+' dtk · +'+xp+' XP · Level kamu: '+level()+'</div>'+
-   '<div style="display:flex;gap:8px"><button class="btn gr" style="flex:1" onclick="G.keMenu()">Menu</button><button class="btn" style="flex:1" onclick="G.mulai()">Main lagi</button></div>';
+   (NET.on?'<button class="btn" style="width:100%" onclick="G.keLobby()">🌐 Kembali ke Lobby Room</button>':'<div style="display:flex;gap:8px"><button class="btn gr" style="flex:1" onclick="G.keMenu()">Menu</button><button class="btn" style="flex:1" onclick="G.mulai()">Main lagi</button></div>');
   show('sEnd');if(menang)confetti();else sfx('die');
 }
 function confetti(){sfx('lvl');const c=$('confetti'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
@@ -1055,10 +1257,12 @@ let MSEL='solo';
 function renderMode(){
   const m=[['solo','🗡️','PETUALANGAN SOLO','Level 1–4 melawan Pasukan Koki Kegelapan, lalu bertarung dengan bos RAJA PANCI GOSONG. 3 nyawa.'],
            ['duel','⚔️','DUEL 1 vs 1','Satu lawan satu di kota. Siapa duluan mencapai target kill, dia juara.'],
-           ['party','🏴','PARTY 2 TIM','2 tim, 2–10 pemain. Beri nama tim, pilih siapa satu tim denganmu. Kalahkan tim lawan atau hancurkan markasnya.']];
+           ['party','🏴','PARTY 2 TIM','2 tim, 2–10 pemain. Beri nama tim, pilih siapa satu tim denganmu. Kalahkan tim lawan atau hancurkan markasnya.'],
+           ['online','🌐','ONLINE BARENG TIM','Main dari HP masing-masing: buat room, bagikan kode, pilih tim, lalu duel atau party. Bisa bicara ke tim 🎤.']];
   $('modes').innerHTML=m.map(x=>'<div class="mc'+(x[0]===MSEL?' on':'')+'" data-m="'+x[0]+'"><div class="ic">'+x[1]+'</div><b>'+x[2]+'</b><p>'+x[3]+'</p></div>').join('');
   $('modes').querySelectorAll('.mc').forEach(d=>d.onclick=()=>{MSEL=d.dataset.m;renderMode();});
   const cfg=$('cfg');
+  if(MSEL==='online'){renderOnline();return;}
   if(MSEL==='solo'){cfg.innerHTML='<label>Pilih level</label><div class="lvls">'+LEVELS.map((l,i)=>'<div class="lv'+(i+1===LVL_PILIH?' on':'')+(i+1>SAVE.levelBuka?' lock':'')+'" data-l="'+(i+1)+'">'+(i+1>SAVE.levelBuka?'🔒 ':'')+esc(l.nama)+'</div>').join('')+'</div><div style="font-size:12px;opacity:.75;margin-top:8px">Level berikutnya terbuka setelah level sebelumnya selesai.</div>';
     cfg.querySelectorAll('.lv').forEach(d=>d.onclick=()=>{const l=+d.dataset.l;if(l<=SAVE.levelBuka){LVL_PILIH=l;renderMode();}});}
   else if(MSEL==='duel'){const opts=TEMAN.map(t=>t.nama).concat(NAMA_BOT.slice(0,4));
@@ -1085,15 +1289,18 @@ function renderMode(){
 window.G={
   keChar(){isiHdr();$('cName').value=SAVE.nama;renderTabs();renderOpts();pvUpdate();show('sChar');},
   acak(){const n=CH;CH=charAcak();renderOpts();pvUpdate();},
-  keMode(){const n=$('cName').value.trim();if(n)SAVE.nama=n;SAVE.char=CH;simpan();isiHdr();renderMode();show('sMode');},
+  keMode(){const n=$('cName').value.trim();if(n)SAVE.nama=n;SAVE.char=CH;simpan();isiHdr();if(QROOM&&!NET.room){MSEL='online';}renderMode();show('sMode');if(QROOM&&!NET.room&&!G.qj){G.qj=1;masukRoom(QROOM);}},
   keMenu(){running=false;isiHdr();show('sMenu');},
-  mulai(){MODE=MSEL;if(MODE==='party'&&PARTY.anggotaB.length<1)return alert('Tim lawan minimal 1 pemain.');
+  mulai(){if(MSEL==='online'){if(!NET.room)return alert('Buat atau masuk room dulu.');if(!NET.host)return alert('Menunggu host memulai permainan…');return netStart();}
+    MODE=MSEL;NET.on=false;document.body.classList.remove('net');if(MODE==='party'&&PARTY.anggotaB.length<1)return alert('Tim lawan minimal 1 pemain.');
     show('sGame');$('ban').style.opacity=1;$('ban').innerHTML='MEMUAT KOTA…';setTimeout(mulaiGame,50);},
   lanjut(){show('sGame');running=true;last=performance.now();},
-  keluar(){running=false;GAME=null;isiHdr();renderMode();show('sMode');}
+  keluar(){running=false;GAME=null;NET.started=false;isiHdr();renderMode();show('sMode');},
+  keLobby(){running=false;GAME=null;NET.started=false;MSEL='online';isiHdr();renderMode();show('sMode');}
 };
 $('cName').addEventListener('input',e=>{SAVE.nama=e.target.value.trim()||SAVE.nama;});
 $('gcard').onclick=()=>{sfx('start');G.keChar();};
+if(QROOM)setTimeout(()=>{const e=document.querySelector('.op-tap');if(e)e.textContent='KETUK UNTUK MASUK ROOM '+QROOM;},100);
 $('sOpen').addEventListener('click',()=>{sfx('boom');drawArt();isiHdr();show('sMenu');});
 drawArt();
 window.SWDBG={step(n,dt){dt=dt||33;for(let i=0;i<n;i++)tick(last+dt);},st(){return {me:ME&&{x:ME.pos.x,z:ME.pos.z,hp:ME.hp,veh:!!ME.veh,gun:ME.gun},ent:ENT.length,alive:ENT.filter(e=>!e.dead&&!e.player).length,hps:ENT.filter(e=>!e.player).map(e=>Math.round(e.hp)+'@'+Math.round(e.pos.distanceTo(ME.pos))).join(' '),game:GAME&&{lvl:GAME.levelIdx,sisa:GAME.sisa,over:GAME.over},obj:objTxt};},
