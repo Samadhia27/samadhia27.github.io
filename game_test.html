@@ -16,6 +16,7 @@ button{font-family:inherit;cursor:pointer}
 #sOpen img{width:40vmin;max-width:300px;border-radius:50%;opacity:0;animation:lg 3.2s cubic-bezier(.2,.7,.2,1) .3s forwards}
 @keyframes lg{0%{filter:blur(28px);transform:scale(.2);opacity:0}55%{opacity:1}100%{filter:blur(0);transform:scale(1);opacity:1}}
 .op-t{margin-top:4vmin;font-size:clamp(26px,7vmin,64px);font-weight:900;letter-spacing:.25em;opacity:0;animation:fi 1.2s 2.9s forwards;background:linear-gradient(90deg,#fff,#f87171,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+.op-logo{opacity:0;animation:lg 2.6s cubic-bezier(.2,.7,.2,1) .3s forwards;filter:drop-shadow(0 0 22px #f9731699)}.op-logo .sabilogo{margin:0 auto;max-width:92vw}
 .op-ps{margin-top:10px;display:inline-block;border:2px solid #fff;border-radius:8px;padding:3px 12px;font-weight:900;letter-spacing:.3em;font-size:clamp(14px,3vmin,22px);opacity:0;animation:fi .8s 3.6s forwards}
 .op-tap{margin-top:7vmin;font-size:14px;letter-spacing:.3em;opacity:0;animation:fi .6s 4.2s forwards,bl 1.3s 4.8s infinite}
 @keyframes fi{to{opacity:1}}
@@ -293,7 +294,6 @@ body.touch #ammo{bottom:4px}
 .endbox table{width:100%;margin:14px 0;border-collapse:collapse;font-size:13px}.endbox td,.endbox th{padding:6px;border-bottom:1px solid #ffffff18}
 .mvp{color:#fde047;font-weight:900}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#000;z-index:50;font-size:14px;line-height:1.6}
-#splash{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#3b0a0a,#000 70%);transition:opacity .6s}#splash>div{text-align:center;animation:pbIn .9s cubic-bezier(.2,1.5,.4,1)}#splash .sabilogo{margin:0 auto;filter:drop-shadow(0 0 18px #f9731688)}#splash p{opacity:.65;font-size:12px;letter-spacing:.2em;margin-top:14px}#splash.off{opacity:0;pointer-events:none}
 #load{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;opacity:.6;z-index:21}
 #rot{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#1e293b,#000);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit}
 #rot b{display:block;font-size:20px;letter-spacing:.06em;margin-top:10px}#rot p{opacity:.8;font-size:14px;margin:8px 0 18px}
@@ -307,12 +307,10 @@ body.touch #ammo{bottom:4px}
 <canvas id="cv"></canvas>
 
 <div class="scr on" id="sOpen">
-  <img src="logo.png" alt="">
-  <div class="op-t">SAMADHIA GAME</div>
-  <div class="op-ps">PS8</div>
+  <div class="op-logo"><svg class="sabilogo" viewBox="0 0 425 100" style="height:clamp(80px,22vmin,170px);width:auto;display:block" role="img" aria-label="SABI GAMES by samadhia"><defs><linearGradient id="sgO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#b91c1c"/></linearGradient></defs><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z" fill="url(#sgO)" stroke="#fff" stroke-width="3.5"/><path d="M28 47 q0-11 11-11 h22 q11 0 11 11 l3 14 q1 9-7 9 q-4 0-7-5 l-3-4 h-16 l-3 4 q-3 5-7 5 q-8 0-7-9 z" fill="#0f172a"/><rect x="35" y="45" width="10" height="3" rx="1" fill="#fff"/><rect x="38.5" y="41.5" width="3" height="10" rx="1" fill="#fff"/><circle cx="60" cy="44" r="2.6" fill="#fde047"/><circle cx="66" cy="50" r="2.6" fill="#ef4444"/><text x="102" y="60" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-style="italic" font-size="50" fill="url(#sgO)" stroke="#451a03" stroke-width="1.5">SABI</text><text x="268" y="60" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="34" fill="#fff" letter-spacing="1">GAMES</text><text x="105" y="86" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fde68a" letter-spacing="4">by samadhia</text></svg></div>
+  <div class="op-ps">SAMADHIA WAR</div>
   <div class="op-tap">KETUK UNTUK MULAI</div>
 </div>
-<div id="splash"><div><svg class="sabilogo" viewBox="0 0 425 100" style="height:clamp(70px,16vh,120px);width:auto;display:block" role="img" aria-label="SABI GAMES by samadhia"><defs><linearGradient id="sgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#b91c1c"/></linearGradient></defs><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z" fill="url(#sgS)" stroke="#fff" stroke-width="3.5"/><path d="M28 47 q0-11 11-11 h22 q11 0 11 11 l3 14 q1 9-7 9 q-4 0-7-5 l-3-4 h-16 l-3 4 q-3 5-7 5 q-8 0-7-9 z" fill="#0f172a"/><rect x="35" y="45" width="10" height="3" rx="1" fill="#fff"/><rect x="38.5" y="41.5" width="3" height="10" rx="1" fill="#fff"/><circle cx="60" cy="44" r="2.6" fill="#fde047"/><circle cx="66" cy="50" r="2.6" fill="#ef4444"/><text x="102" y="60" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-style="italic" font-size="50" fill="url(#sgS)" stroke="#451a03" stroke-width="1.5">SABI</text><text x="268" y="60" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="34" fill="#fff" letter-spacing="1">GAMES</text><text x="105" y="86" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fde68a" letter-spacing="4">by samadhia</text></svg><p>Memuat mesin 3D…</p></div></div>
 <div id="load">Memuat mesin 3D…</div>
 
 <div id="setM"><div class="panel" id="setBody"></div></div>
@@ -2459,7 +2457,6 @@ document.addEventListener('pointerdown',function m1(){acInit();if(AC&&AC.state==
 if(QROOM)setTimeout(()=>{const e=document.querySelector('.op-tap');if(e)e.textContent='KETUK UNTUK MASUK ROOM '+QROOM;},100);
 $('sOpen').addEventListener('click',()=>{sfx('boom');drawArt();isiHdr();show('sMenu');});
 drawArt();
-setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('off');setTimeout(()=>sp.remove(),700);}},1400);
 window.SWDBG={go(n){LVL_PILIH=n;MSEL='solo';G.mulai();},near(){let b=null,d=1e9;ENT.forEach(e=>{if(e.dead||e.team===ME.team)return;const q=e.pos.distanceTo(ME.pos);if(q<d){d=q;b=e;}});if(b){ME.pos.set(b.pos.x,0,b.pos.z+7);collide(ME.pos,.6);}return b&&b.nama;},adv(){const A=GAME&&GAME.adv;return A&&{lv:A.lv,f:A.F.id,b:A.B.id,phase:A.phase,killed:A.killed,total:A.total,spawned:A.spawned,xp:A.xp,clv:charLv(),hp:ME.hp,max:ME.max,dm:ME.dmgM,ent:ENT.length,boss:A.bossE&&{hp:A.bossE.hp,x:A.bossE.pos.x,z:A.bossE.pos.z}};},drops(){return DROPS.map(d=>[d.k,d.landed,d.taken]);},step(n,dt){dt=dt||33;for(let i=0;i<n;i++)tick(last+dt);},st(){return {me:ME&&{x:ME.pos.x,z:ME.pos.z,hp:ME.hp,veh:!!ME.veh,gun:ME.gun},ent:ENT.length,alive:ENT.filter(e=>!e.dead&&!e.player).length,hps:ENT.filter(e=>!e.player).map(e=>Math.round(e.hp)+'@'+Math.round(e.pos.distanceTo(ME.pos))).join(' '),game:GAME&&{lvl:GAME.levelIdx,sisa:GAME.sisa,over:GAME.over},obj:objTxt};},
   kill(){ENT.forEach(e=>{if(!e.player&&!e.dead&&e.team!==ME.team)damage(e,9999,ME);});},hancur(){if(GAME&&GAME.target&&!GAME.target.dead)rusak(GAME.target,99999,ME);},
   tp(x,z){ME.pos.set(x,0,z);},key(c,v){K[c]=v;},veh(){let b=null,d=1e9;VEH.forEach(v=>{const q=v.g.position.distanceTo(ME.pos);if(q<d){d=q;b=v;}});ME.pos.copy(b.g.position).add(new THREE.Vector3(3,0,0));aksi();return !!ME.veh;}};
