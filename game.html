@@ -13,7 +13,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font
 button{font-family:inherit;cursor:pointer}
 /* opening */
 #sOpen{background:radial-gradient(circle at 50% 45%,#22223a,#000 70%);flex-direction:column;align-items:center;justify-content:center;z-index:20}
-#sOpen img{width:40vmin;max-width:300px;opacity:0;animation:lg 3.2s cubic-bezier(.2,.7,.2,1) .3s forwards}
+#sOpen img{width:40vmin;max-width:300px;border-radius:50%;opacity:0;animation:lg 3.2s cubic-bezier(.2,.7,.2,1) .3s forwards}
 @keyframes lg{0%{filter:blur(28px);transform:scale(.2);opacity:0}55%{opacity:1}100%{filter:blur(0);transform:scale(1);opacity:1}}
 .op-t{margin-top:4vmin;font-size:clamp(26px,7vmin,64px);font-weight:900;letter-spacing:.25em;opacity:0;animation:fi 1.2s 2.9s forwards;background:linear-gradient(90deg,#fff,#f87171,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
 .op-ps{margin-top:10px;display:inline-block;border:2px solid #fff;border-radius:8px;padding:3px 12px;font-weight:900;letter-spacing:.3em;font-size:clamp(14px,3vmin,22px);opacity:0;animation:fi .8s 3.6s forwards}
@@ -43,7 +43,7 @@ button{font-family:inherit;cursor:pointer}
 @media (max-aspect-ratio:1/1){#sChar .side{top:auto;height:56%;width:100%;border-left:0;border-top:1px solid #ffffff22;border-radius:18px 18px 0 0}}
 .side h2{font-size:16px;padding:12px 14px 4px;letter-spacing:.05em}
 .side input{margin:0 14px 6px;padding:9px 10px;border-radius:10px;border:1px solid #ffffff33;background:#111827;color:#fff;font-size:14px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 14px;flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 14px;flex:none;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs div{white-space:nowrap;padding:7px 11px;border-radius:20px;background:#1f2937;font-size:12px;font-weight:700}
 .tabs div.on{background:#ef4444}
 .opts{flex:1;overflow-y:auto;padding:8px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-content:start}
@@ -697,7 +697,7 @@ function mulaiGame(){
   resetWorld();sebarPickup();parkir();
   const S=W.start;
   ME=spawnChar(Object.assign({},CH),0,SAVE.nama,{player:true});ME.pos.set(S.x,0,S.z+2);ME.face=Math.PI;
-  CAMS.yaw=0;CAMS.pitch=.32;
+  CAMS.pitch=.32;
   GAME={t:0,over:false,levelIdx:0,nyawa:3,teamKill:[0,0],feed:[]};
   if(MODE==='solo'){GAME.levelIdx=LVL_PILIH-1;mulaiLevel();}
   else if(MODE==='duel'){
@@ -713,6 +713,7 @@ function mulaiGame(){
     setObj('🏴 '+PARTY.a+' 0 – 0 '+PARTY.b+' · '+PARTY.targetKill+' kill atau hancurkan markas lawan');
     banner('PARTY BATTLE','TIM '+PARTY.a+' vs TIM '+PARTY.b);
   }
+  const tg0=MODE==='solo'?GAME.target.pos:(MODE==='party'?BASES[6].pos:ENT.find(x=>!x.player).pos);CAMS.yaw=Math.atan2(tg0.x-ME.pos.x,tg0.z-ME.pos.z);ME.face=CAMS.yaw;
   $('who').textContent=SAVE.nama+' · LV '+level();
   show('sGame');sfx('start');updHud();running=true;last=performance.now();
 }
@@ -942,13 +943,14 @@ function playerUpdate(dt){
   let near=null;for(const v of VEH){if(!v.driver&&v.g.position.distanceTo(e.pos)<4+Math.max(v.hx,v.hz))near=v;}
   const h=$('hint');if(near){h.style.display='block';h.textContent=(TOUCH?'Tekan E':'Tekan E')+' untuk naik '+near.nm;}else h.style.display='none';
 }
-function frame(now){
-  requestAnimationFrame(frame);
+function frame(now){requestAnimationFrame(frame);tick(now);}
+function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;clockT+=dt;
   if($('sChar').classList.contains('on')||$('sMode').classList.contains('on')){
     if(PV.model){animChar(PV.model,clockT*.25,0,0,false);PV.model.rotation.y=PV.yaw;PV.yaw+=dt*.15;}
-    const side=innerWidth>innerHeight?-.9:0,lift=innerWidth>innerHeight?0:-.7;
-    cam.position.set(Math.sin(.2)*PV.dist+side,1.4+lift*-.6,PV.dist);cam.lookAt(side,1.05+lift,0);R.render(PV.scene,cam);return;
+    const land=innerWidth>innerHeight,pw=Math.min(420,innerWidth)/innerWidth,vis=Math.tan(Math.PI/6)*PV.dist;
+    const side=land?vis*cam.aspect*pw:0,lift=land?0:-vis*.56;
+    cam.position.set(side,1.25-lift*.3,PV.dist);cam.lookAt(side,1.0+lift,0);R.render(PV.scene,cam);return;
   }
   if(!running||!GAME)return;
   GAME.t+=dt;
@@ -1094,5 +1096,8 @@ $('cName').addEventListener('input',e=>{SAVE.nama=e.target.value.trim()||SAVE.na
 $('gcard').onclick=()=>{sfx('start');G.keChar();};
 $('sOpen').addEventListener('click',()=>{sfx('boom');drawArt();isiHdr();show('sMenu');});
 drawArt();
+window.SWDBG={step(n,dt){dt=dt||33;for(let i=0;i<n;i++)tick(last+dt);},st(){return {me:ME&&{x:ME.pos.x,z:ME.pos.z,hp:ME.hp,veh:!!ME.veh,gun:ME.gun},ent:ENT.length,alive:ENT.filter(e=>!e.dead&&!e.player).length,game:GAME&&{lvl:GAME.levelIdx,sisa:GAME.sisa,over:GAME.over},obj:objTxt};},
+  kill(){ENT.forEach(e=>{if(!e.player&&!e.dead&&e.team!==ME.team)damage(e,9999,ME);});},hancur(){if(GAME&&GAME.target&&!GAME.target.dead)rusak(GAME.target,99999,ME);},
+  tp(x,z){ME.pos.set(x,0,z);},key(c,v){K[c]=v;},veh(){let b=null,d=1e9;VEH.forEach(v=>{const q=v.g.position.distanceTo(ME.pos);if(q<d){d=q;b=v;}});ME.pos.copy(b.g.position).add(new THREE.Vector3(3,0,0));aksi();return !!ME.veh;}};
 </script>
 </body></html>
