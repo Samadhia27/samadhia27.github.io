@@ -267,7 +267,7 @@ body.touch #ammo{bottom:4px}
 .shopinfo b{font-size:18px}
 .o.lock{opacity:.85;border-style:dashed}.o .pr{display:inline-block;margin-top:3px;background:#facc15;color:#111;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:900}
 .o .ow{display:inline-block;margin-top:3px;background:#16a34a;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800}
-#pfP{position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:center;justify-content:center;padding:12px}
+#pfP{position:fixed;inset:0;z-index:9500;background:#000a;display:none;align-items:center;justify-content:center;padding:12px}
 .pfC{position:relative;width:min(340px,92vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1e293b,#0b1220);border:1px solid #ffffff2a;border-top:3px solid #f97316;border-radius:12px;padding:16px 14px;text-align:center;color:#fff;animation:pbRow .25s}
 .pfC.gm{border-top-color:#fde047;box-shadow:0 0 24px #fde04755}
 .pfX{position:absolute;right:8px;top:8px;background:#0006;border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer}
@@ -1297,7 +1297,7 @@ function lihatProfil(x){if(!x)return;let d=$('pfP');if(!d){d=document.createElem
       :'<div class="pfN">'+(x.boss?'👑 Bos musuh':f.bot?'🤖 Dikendalikan komputer (bot)':'Statistik belum tersedia')+'</div>')+
     (x.m?'<div class="pfM">Pertandingan ini: <b>'+x.m.k+'</b> kill · <b>'+x.m.d+'</b> mati · <b>'+x.m.hs+'</b> headshot</div>':'')+
     (ti.length?'<div class="pfT">🎖️ Gelar: '+ti.map(esc).join(', ')+'</div>':'')+(tp&&tp[0]!=='none'?'<div class="pfT">🧍 Karakter: '+esc(tp[1])+'</div>':'')+'</div>';
-  d.style.display='flex';}
+  d.style.display='flex';const bd=$('board');if(bd)bd.style.display='none';}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-pf]');if(t){ev.stopPropagation();lihatProfil(PFL[+t.dataset.pf]);}},true);
 function fotoTeman(n){const t=TEMAN.find(x=>x.nama===n);return t?t.foto:'';}
 function giveLoadout(e,primer,arena){e.primer=primer;const sk=e.sek&&GUNS[e.sek]?e.sek:'pistol';
