@@ -523,7 +523,7 @@ function buildWorld(){
     [-7,7].forEach(o=>{const sw=new THREE.Mesh(new THREE.BoxGeometry(2,.18,HALF*2),side);sw.position.set(v+o,.09,0);sw.receiveShadow=true;s.add(sw);const sw2=sw.clone();sw2.rotation.y=Math.PI/2;sw2.position.set(0,.09,v+o);s.add(sw2);});
   });
   // markas (lokasi blok)
-  const baseSpots=[[30,-90],[-150,-30],[150,90],[-90,150],[210,-210],[-210,210],[210,210]];
+  const baseSpots=[[30,-90],[-150,-30],[150,90],[-90,150],[210,-210],[-90,210],[90,210]];
   const baseSet=new Set(baseSpots.map(p=>p[0]+','+p[1]));
   BLOCKC.forEach(bx=>BLOCKC.forEach(bz=>{
     if(baseSet.has(bx+','+bz))return;
@@ -945,7 +945,7 @@ function playerUpdate(dt){
 }
 function frame(now){requestAnimationFrame(frame);tick(now);}
 function tick(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;clockT+=dt;
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.max(last,now);clockT+=dt;
   if($('sChar').classList.contains('on')||$('sMode').classList.contains('on')){
     if(PV.model){animChar(PV.model,clockT*.25,0,0,false);PV.model.rotation.y=PV.yaw;PV.yaw+=dt*.15;}
     const land=innerWidth>innerHeight,pw=Math.min(420,innerWidth)/innerWidth,vis=Math.tan(Math.PI/6)*PV.dist;
