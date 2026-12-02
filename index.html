@@ -156,7 +156,6 @@
   .avpick.ada{border:3px solid var(--blue);color:transparent}
   .avpick input{position:absolute;inset:0;opacity:0}
   .avpick span{font-size:30px}
-  .me{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid rgba(255,255,255,.6);flex:none}
   .av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#E2E8F0}
   .avi{width:30px;height:30px;border-radius:50%;flex:none;background:#1D3A8A;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
   .kh{display:flex;gap:8px;align-items:center}
@@ -244,6 +243,48 @@
   .lrow .t{display:flex;justify-content:space-between;gap:8px;font-size:12px}
   .lrow .bar{height:10px;margin-top:5px}
   .bar i.sisa{background:#F59E0B}
+  .rm-top{background:linear-gradient(90deg,#0E1729,#7C2D12)}
+  .rm-logo{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#DC2626);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .rm-set{background:rgba(255,255,255,.15)!important;border-radius:50%;width:38px;height:38px;font-size:18px!important}
+  .rm-wrap{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;background:#ECE5DD}
+  .rm-bg{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none;opacity:.15}
+  #rmList{position:relative;flex:1}
+  .rmr{display:flex;gap:6px;align-items:flex-end;align-self:flex-start;max-width:86%}
+  .rmr .m{max-width:100%}
+  .rn{font-size:11px;font-weight:800;color:#1D3A8A;margin-bottom:2px;white-space:nowrap}
+  .m.stk .rn{background:rgba(255,255,255,.85);border-radius:6px;padding:1px 6px;display:inline-block}
+  .stkf{width:140px;height:140px;border-radius:18px;object-fit:cover;display:block;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+  .gift{background:linear-gradient(135deg,#FDE68A,#FCA5A5);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.15);color:#1D293B}
+  .gift .gi{font-size:42px;animation:gb 1.2s ease-in-out infinite}
+  @keyframes gb{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+  .m audio{width:230px;max-width:100%;height:40px;display:block}
+  .au-alt{font-size:10px;color:#1D3A8A;cursor:pointer;margin-top:2px}
+  .rm-tray{display:none;background:#fff;border-top:1px solid var(--line);max-height:44vh;overflow:auto}
+  .rm-tray.on{display:block}
+  .tt{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+  .tt div{flex:1;text-align:center;padding:10px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+  .tt div.on{color:#DC2626;border-bottom:3px solid #DC2626}
+  .tg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px;align-items:center}
+  .tg.emo{grid-template-columns:repeat(8,1fr);gap:4px}
+  .tg.emo div{font-size:26px;text-align:center;cursor:pointer;padding:4px;border-radius:8px}
+  .tg div{text-align:center;cursor:pointer}
+  .tg .stk-e{font-size:38px}.tg .stk-t{font-size:11px;padding:7px 8px;white-space:normal}
+  .tg img{width:72px;height:72px;border-radius:14px;object-fit:cover}
+  .mk{border:2px dashed #DC2626;border-radius:14px;height:72px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;color:#DC2626;font-weight:800;font-size:11px}
+  .gf{background:#FFF7ED;border:1px solid #FED7AA;border-radius:14px;padding:8px 4px;font-size:11px;font-weight:700}
+  .gf span{display:block;font-size:32px}
+  .rm-sug{background:#fff;padding:6px 8px;margin:0}
+  .rm-rec{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#FEF2F2;border-top:1px solid #FECACA}
+  .rm-rec span{flex:1;font-weight:800;color:#DC2626;animation:kd 1s infinite}
+  @keyframes kd{50%{opacity:.4}}
+  .rm-rec button{border:0;border-radius:18px;padding:8px 14px;font-weight:700;background:#E2E8F0}
+  .rm-rec button.ok{background:#16A34A;color:#fff}
+  .rmcard{background:linear-gradient(90deg,#FFF7ED,#FEF2F2);border-color:#FED7AA}
+  .rmcard .nm{color:#9A3412}
+  .sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .sw div{width:34px;height:34px;border-radius:50%;border:2px solid #CBD5E1;cursor:pointer}
+  .rs-prev{height:150px;border-radius:12px;margin-top:10px;position:relative;overflow:hidden;border:1px solid var(--line)}
+  .rs-prev div{position:absolute;inset:0;background-size:cover;background-position:center}
   .fspv{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
   .dlk{display:inline-block;margin:6px 6px 0 0;font-size:11px;font-weight:700;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:4px 8px;text-decoration:none}
   .fl{margin-top:6px}
@@ -353,7 +394,49 @@
     <button class="ch-send" onclick="kirimTeks()">➤</button>
   </div>
 </div>
-<div class="toast" id="toast" onclick="if(TOAST_CHAT){bukaChat(TOAST_CHAT);this.classList.remove('on');}"></div>
+<!-- SHAMADIA ROOM -->
+<div class="chat" id="room">
+  <div class="ch-top rm-top"><button onclick="tutupRoom()">‹</button><div class="rm-logo">🎉</div><div class="ch-n" style="flex:1;min-width:0"><b>SHAMADIA ROOM</b><small id="rmStat">Pancen Oye</small></div><button id="rmSet" class="rm-set" onclick="bukaRoomSet()" style="display:none" title="Atur tampilan (PM)">⚙️</button></div>
+  <div class="rm-wrap" id="rmWrap"><div class="rm-bg" id="rmBg"></div><div class="ch-list" id="rmList"></div></div>
+  <div class="rm-tray" id="rmTray"></div>
+  <div class="sug rm-sug" id="rmSug"></div>
+  <div class="rm-rec" id="rmRec" style="display:none"><span id="rmRecT">⏺ Merekam 0:00</span><button onclick="stopRekam(false)">✕ Batal</button><button class="ok" onclick="stopRekam(true)">➤ Kirim</button></div>
+  <div class="ch-in">
+    <button class="ch-btn" onclick="toggleTray()" title="Emoji, stiker, hadiah">😊</button>
+    <label class="ch-btn" title="Foto / video">📷<input type="file" accept="image/*,video/*" onchange="roomMedia(this)"></label>
+    <button class="ch-btn" onclick="mulaiRekam()" title="Voice note">🎤</button>
+    <textarea id="rmTeks" rows="1" placeholder="Ketik pesan… @nama / @semua" oninput="cekMentionRoom(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&window.innerWidth>760){event.preventDefault();roomTeks();}"></textarea>
+    <button class="ch-send" onclick="roomTeks()">➤</button>
+  </div>
+</div>
+
+<!-- Buat stiker -->
+<div class="modal" id="mStk" style="z-index:55" onclick="if(event.target===this)tutup('mStk')"><div class="sheet">
+  <h3>🎨 Buat Stiker Sendiri</h3><p class="det">Pilih foto, tambahkan tulisan, lalu simpan. Stiker bisa dipakai semua anggota tim.</p>
+  <label>Foto</label><input type="file" accept="image/*" onchange="stkFoto(this)">
+  <label>Tulisan di stiker (opsional)</label><input type="text" id="stkTeks" maxlength="24" placeholder="Contoh: GASS!" oninput="gambarStk()">
+  <canvas id="stkCv" width="400" height="400" style="width:180px;height:180px;border-radius:20px;display:block;margin:12px auto;background:#F1F5F9"></canvas>
+  <div class="msg" id="stkMsg"></div>
+  <button class="btn" id="stkKirim" onclick="simpanStk()">Simpan & Kirim ke Room</button>
+  <button class="btn gray" onclick="tutup('mStk')">Batal</button>
+</div></div>
+
+<!-- Tampilan room (PM) -->
+<div class="modal" id="mRS" style="z-index:55" onclick="if(event.target===this)tutup('mRS')"><div class="sheet">
+  <h3>⚙️ Tampilan SHAMADIA ROOM</h3><p class="det">Hanya Project Manager yang bisa mengubah warna dan gambar latar.</p>
+  <label>Warna latar</label>
+  <div class="sw" id="rsSw"></div>
+  <input type="color" id="rsWarna" value="#ECE5DD" oninput="prevRS()" style="margin-top:8px;width:60px;height:36px;border:0">
+  <label>Gambar / foto latar (tipis)</label><input type="file" accept="image/*" id="rsFoto" onchange="fileRS(this)">
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="rsHapus" onchange="prevRS()"> Hapus gambar latar</label>
+  <label>Ketebalan gambar: <span id="rsOpV"></span></label><input type="range" id="rsOp" min="0" max="0.5" step="0.05" value="0.15" oninput="prevRS()" style="width:100%">
+  <div class="rs-prev" id="rsPrev"><div id="rsPrevImg"></div></div>
+  <div class="msg" id="rsMsg"></div>
+  <button class="btn" id="rsKirim" onclick="simpanRS()">Simpan Tampilan</button>
+  <button class="btn gray" onclick="tutup('mRS')">Batal</button>
+</div></div>
+
+<div class="toast" id="toast" onclick="bukaToast();this.classList.remove('on');"></div>
 <button class="fab" id="fab" onclick="keChat()" title="Chat tim">💬<b id="fabN"></b><i></i></button>
 
 <!-- Pendaftaran / profil pengguna -->
@@ -541,6 +624,7 @@ function tampil(){
   if(dk&&document.getElementById('mDetail').classList.contains('on')&&ITEMS[dk])bukaDetail(dk,true);
   renderTim();
   if(CHAT_PARAM&&PROFIL){var cp=CHAT_PARAM;CHAT_PARAM=null;setTimeout(function(){bukaChat(cp);},50);}
+  if(ROOM_PARAM&&PROFIL){ROOM_PARAM=false;setTimeout(bukaRoom,60);}
 }
 function statKlik(i){
   var tab='laporan';
@@ -827,6 +911,7 @@ function htmlCatatan(){
   return (PROFIL?'<div class="card note"><h3>👤 Profil Saya</h3><div class="kh">'+(PROFIL.foto?'<img class="av" style="width:48px;height:48px" src="'+thumb(PROFIL.foto,200)+'" alt="">':'')+'<div><b>'+esc(PROFIL.nama)+'</b> <span class="jab">'+esc(PROFIL.jabatan||'')+'</span></div></div><button class="btn gray" style="margin-top:10px" onclick="bukaProfil()">✏️ Ubah Profil (nama, jabatan, foto)</button></div>':'')+'<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
     '<div class="card note"><h3>📲 Pasang aplikasi</h3><p><b>Android (Chrome):</b> tombol <i>Install</i> atau menu ⋮ → <i>Instal aplikasi</i>.</p><p><b>iPhone (Safari):</b> Bagikan → <i>Add to Home Screen</i>.</p></div>'+
     '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5. Ketik <b>@nama</b> di komentar untuk menyebut SPV.</p></div>'+
+    '<div class="card note"><h3>🎉 SHAMADIA ROOM</h3><p>Ruang diskusi seluruh tim (tab <b>💬 Chat</b>). Ketik <b>@nama</b> atau <b>@semua</b> untuk menyebut, kirim emoji, stiker (bisa buat sendiri), hadiah 🎁, foto, video, dan voice note 🎤. Warna & gambar latar diatur oleh Project Manager.</p></div>'+
     '<div class="card note"><h3>💬 Chat tim</h3><p>Buka tab <b>💬 Chat</b> untuk melihat anggota tim. Titik <b style="color:#16A34A">hijau</b> = sedang online. Ketuk nama untuk chat pribadi: kirim teks, foto, video, dan stiker.</p></div>'+
     '<div class="card note"><h3>🧾 Finance</h3><p>Pilih <b>FINANCE</b> untuk melihat project per SPPG & tanggal, ubah status (Persiapan / Sedang dikerjakan / Selesai), dan upload foto nota belanja (maks. 20 sekali kirim). Tim finance bisa download nota per foto (tombol ⬇️ Nota) atau satu folder.</p></div>'+
     '<div class="card note"><h3>🏷️ Arti status</h3>'+
@@ -972,23 +1057,25 @@ function infoTim(){
 function renderTim(){
   var tab=document.getElementById('tabTim'); if(!tab)return;
   if(!DATA||!PROFIL){tab.textContent='💬 Chat';return;}
-  var t=infoTim(), un=t.reduce(function(a,o){return a+o.un;},0), on=t.some(function(o){return o.ol;});
+  var t=infoTim(), un=t.reduce(function(a,o){return a+o.un;},0)+roomUn(), on=t.some(function(o){return o.ol;});
   tab.innerHTML='💬 Chat'+(un?' ('+un+')<i class="nd red"></i>':(on?'<i class="nd green"></i>':''));
   tab.classList.toggle('glow',un>0&&TAB!=='tim');
   var fab=document.getElementById('fab');
   if(fab){fab.classList.toggle('on',t.length>0);fab.classList.toggle('red',un>0);fab.classList.toggle('green',!un&&on);document.getElementById('fabN').textContent=un>99?'99+':un;
     fab.title=un?un+' pesan belum dibaca':(on?'Ada anggota tim online':'Chat tim');}
   try{if('setAppBadge' in navigator){if(un)navigator.setAppBadge(un);else navigator.clearAppBadge();}}catch(e){}
-  if(TAB==='tim'&&!CHAT_DENGAN)document.getElementById('isi').innerHTML=htmlTim();
+  if(TAB==='tim'&&!CHAT_DENGAN&&!ROOM_BUKA)document.getElementById('isi').innerHTML=htmlTim();
 }
-function keChat(){pilihTab('tim');var t=document.querySelector('.tabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});var a=infoTim().filter(function(o){return o.un;});if(a.length===1)bukaChat(a[0].nama);}
+function keChat(){pilihTab('tim');var t=document.querySelector('.tabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});var a=infoTim().filter(function(o){return o.un;});if(a.length===1&&!roomUn())bukaChat(a[0].nama);else if(!a.length&&roomUn())bukaRoom();}
 function ringkasPesan(m){if(!m)return '';var s=String(m.namaDari||'').toLowerCase()===namaSaya()?'Anda: ':'';return s+(m.tipe==='foto'?'📷 Foto':m.tipe==='video'?'🎬 Video':m.tipe==='stiker'?'Stiker '+m.isi:m.isi);}
 function htmlTim(){
   if(!PROFIL)return '<div class="empty">Daftarkan profil Anda dulu untuk memakai chat.</div>';
+  var ru=roomUn(), lm=ROOM[ROOM.length-1], rs=ROOM.some(function(m){return m.id>ROOM_BACA&&sebutSaya(m);});
+  var kartu='<div class="group rmcard" onclick="bukaRoom()"><div class="tl"><div class="rm-logo">🎉</div><div style="min-width:0"><div class="nm">SHAMADIA ROOM <span class="jab" style="background:#FFEDD5;color:#9A3412">Pancen Oye</span></div><div class="sb">'+(lm?esc(ringkasRoom(lm)):'Ruang diskusi seluruh tim – ketuk untuk masuk')+'</div></div>'+(ru?'<span class="ub">'+(rs?'@ ':'')+ru+'</span>':'')+'</div></div><div class="det" style="margin:4px 0 6px;font-weight:700">Chat pribadi</div>';
   var t=infoTim();
-  if(!t.length)return '<div class="empty">Belum ada anggota tim lain yang terdaftar.<br>Setelah tim mendaftar di aplikasi, mereka muncul di sini untuk chat pribadi.</div>';
+  if(!t.length)return kartu+'<div class="empty">Belum ada anggota tim lain yang terdaftar.<br>Setelah tim mendaftar di aplikasi, mereka muncul di sini untuk chat pribadi.</div>';
   var on=t.filter(function(o){return o.ol;}).length;
-  return '<div class="det" style="margin-bottom:8px">'+on+' dari '+t.length+' anggota tim sedang online. Ketuk nama untuk chat pribadi. 🔒 Chat pribadi hanya bisa dibaca oleh pengirim dan penerima.</div><div class="group">'+t.map(function(o){
+  return kartu+'<div class="det" style="margin-bottom:8px">'+on+' dari '+t.length+' anggota tim sedang online. Ketuk nama untuk chat pribadi. 🔒 Chat pribadi hanya bisa dibaca oleh pengirim dan penerima.</div><div class="group">'+t.map(function(o){
     return '<div class="tl" data-n="'+esc(o.nama)+'" onclick="bukaChat(this.getAttribute(\'data-n\'))"><div class="tbi">'+fotoBulat(o)+'<i class="'+(o.ol?'on':'')+'"></i></div>'+
       '<div style="min-width:0"><div class="nm">'+esc(o.nama)+(o.jabatan?' <span class="jab">'+esc(o.jabatan)+'</span>':'')+'</div><div class="sb">'+(o.lastM?esc(ringkasPesan(o.lastM)):(o.ol?'🟢 Online':'Offline'))+'</div></div>'+
       (o.un?'<span class="ub">'+o.un+'</span>':'')+'</div>';
@@ -997,6 +1084,7 @@ function htmlTim(){
 function bukaChat(nama){
   var o=timOrang().filter(function(x){return x.nama.toLowerCase()===String(nama||'').toLowerCase();})[0];
   if(!o){toast(nama+' belum terdaftar di aplikasi');return;}
+  if(ROOM_BUKA)tutupRoom(true);
   var baru=!CHAT_DENGAN; CHAT_DENGAN=o;
   document.getElementById('chat').classList.add('on'); document.body.style.overflow='hidden';
   document.getElementById('chStk').classList.remove('on');
@@ -1078,7 +1166,7 @@ async function ping(){
   if(!PROFIL){jadwalPing();return;}
   PING_JALAN=true;
   try{
-    var r=await kirim({action:'ping',perangkat:DEV,sejak:CHAT_SEJAK});
+    var r=await kirim({action:'ping',perangkat:DEV,sejak:CHAT_SEJAK,sejakRoom:ROOM_SEJAK});
     if(r.ok){
       ONLINE=r.online||{}; NOWS=r.now||Date.now();
       var ada={}; CHAT.forEach(function(m){ada[m.id]=1;});
@@ -1086,16 +1174,229 @@ async function ping(){
       tambahPesan(r.pesan||[]);
       (r.pesan||[]).forEach(function(m){CHAT_SEJAK=Math.max(CHAT_SEJAK,m.id);}); ls('sbi_chat_sejak',String(CHAT_SEJAK));
       if(masuk.length&&PING_AWAL){var m=masuk[masuk.length-1];if(!CHAT_DENGAN||CHAT_DENGAN.nama.toLowerCase()!==String(m.namaDari).toLowerCase()){toast('💬 Pesan baru dari '+m.namaDari+' – ketuk untuk membuka');TOAST_CHAT=m.namaDari;}}
+      if(r.room){
+        var adaR={}; ROOM.forEach(function(m){adaR[m.id]=1;});
+        var baruR=r.room.filter(function(m){return !adaR[m.id]&&m.dari!==DEV;});
+        tambahRoom(r.room); r.room.forEach(function(m){ROOM_SEJAK=Math.max(ROOM_SEJAK,m.id);}); ls('sbi_room_sejak',String(ROOM_SEJAK));
+        if(PING_AWAL&&!ROOM_BUKA&&baruR.length){var sb=baruR.filter(sebutSaya);if(sb.length){toast('📣 '+sb[sb.length-1].nama+' menyebut Anda di SHAMADIA ROOM – ketuk untuk membuka');TOAST_CHAT='__room__';}}
+      }
+      if(r.roomCfg){ROOM_CFG=r.roomCfg;ls('sbi_room_cfg',JSON.stringify(ROOM_CFG));applyRoomCfg();}
+      if(ROOM_BUKA)renderRoom(false);
       PING_AWAL=true;
       renderTim(); if(CHAT_DENGAN){renderChatHead();renderChat(false);}
     }
   }catch(e){}
   PING_JALAN=false; jadwalPing();
 }
-function jadwalPing(){clearTimeout(PING_T);PING_T=setTimeout(ping,document.hidden?60000:(CHAT_DENGAN?4000:25000));}
+function jadwalPing(){clearTimeout(PING_T);PING_T=setTimeout(ping,document.hidden?60000:((CHAT_DENGAN||ROOM_BUKA)?4000:25000));}
 function pingSegera(){clearTimeout(PING_T);ping();}
-var CHAT_PARAM=null;
+var CHAT_PARAM=null, ROOM_PARAM=false;
+try{ROOM_PARAM=new URLSearchParams(location.search).get('room')==='1';if(ROOM_PARAM&&!new URLSearchParams(location.search).get('pm'))history.replaceState(null,'',location.pathname);}catch(e){}
 try{CHAT_PARAM=new URLSearchParams(location.search).get('chat');if(CHAT_PARAM&&!new URLSearchParams(location.search).get('pm'))history.replaceState(null,'',location.pathname);}catch(e){}
+
+/* ---------- SHAMADIA ROOM ---------- */
+var ROOM=[], ROOM_SEJAK=Number(ls('sbi_room_sejak')||0), ROOM_BACA=Number(ls('sbi_room_baca')||0), ROOM_BUKA=false, ROOM_PEND=[], ROOM_CFG={}, TRAY='emoji', GIFT_SEL=null, STK_IMG=null;
+try{ROOM=JSON.parse(ls('sbi_room')||'[]');}catch(e){ROOM=[];}
+try{ROOM_CFG=JSON.parse(ls('sbi_room_cfg')||'{}');}catch(e){ROOM_CFG={};}
+var EMOJI='😀 😁 😂 🤣 😊 😍 😘 😎 🤩 🥳 😇 🤔 😅 😴 😭 😡 🙏 👍 👎 👏 🙌 💪 🤝 👌 ✌️ 🔥 ✨ 🎉 ❤️ 💯 ✅ ❌ ⚠️ 🚧 🛠️ 🔧 🔨 🧱 🏗️ 🏠 💡 🚿 🧹 📸 📍 ⏰ ☕ 🍜 🌧️ ☀️ 🚗 🛵 📋 📢 💰 🙈 🤗 😬'.split(' ');
+var GIFT=[['☕','Kopi'],['🥤','Es Teh'],['🍕','Pizza'],['🍜','Bakso'],['🍩','Donat'],['🎂','Kue'],['💐','Bunga'],['⭐','Bintang'],['🏆','Piala'],['👑','Mahkota'],['🧧','Angpao'],['🚀','Roket']];
+function bukaToast(){if(TOAST_CHAT==='__room__')bukaRoom();else if(TOAST_CHAT)bukaChat(TOAST_CHAT);}
+function roomUn(){var s=namaSaya();return ROOM.filter(function(m){return m.id>ROOM_BACA&&m.dari!==DEV&&String(m.nama||'').toLowerCase()!==s;}).length;}
+function sebutSaya(m){var t=String(m.mention||'').toLowerCase();return t.indexOf('@semua')>-1||(PROFIL&&t.split(/,\s*|\s+/).indexOf(namaSaya())>-1)||(PROFIL&&t.indexOf(namaSaya())>-1);}
+function tambahRoom(arr){
+  var ada={}; ROOM.forEach(function(m){ada[m.id]=1;});
+  arr.forEach(function(m){if(m&&m.id&&!ada[m.id]){ROOM.push(m);ada[m.id]=1;}});
+  ROOM.sort(function(a,b){return a.id-b.id;}); if(ROOM.length>400)ROOM=ROOM.slice(-400);
+  ls('sbi_room',JSON.stringify(ROOM));
+}
+function ringkasRoom(m){if(!m)return '';var t={stiker:'Stiker '+m.isi,stikerFoto:'🖼️ Stiker',foto:'📷 Foto',video:'🎬 Video',suara:'🎤 Voice note',gift:'🎁 '+m.isi}[m.tipe]||m.isi;return (String(m.nama||'').toLowerCase()===namaSaya()?'Anda':m.nama)+': '+t;}
+function applyRoomCfg(){
+  var w=document.getElementById('rmWrap'), b=document.getElementById('rmBg'); if(!w)return;
+  w.style.background=ROOM_CFG.warna||'#ECE5DD';
+  b.style.backgroundImage=ROOM_CFG.foto?'url('+thumb(ROOM_CFG.foto,1600)+')':'';
+  b.style.opacity=ROOM_CFG.opasitas!=null?ROOM_CFG.opasitas:0.15;
+}
+function bukaRoom(){
+  if(!PROFIL){toast('Daftarkan profil dulu untuk masuk room');return;}
+  if(CHAT_DENGAN)tutupChat(true);
+  var baru=!ROOM_BUKA; ROOM_BUKA=true;
+  document.getElementById('room').classList.add('on'); document.body.style.overflow='hidden';
+  document.getElementById('rmSet').style.display=isPM()?'':'none';
+  document.getElementById('rmTray').classList.remove('on');
+  if(baru)try{history.pushState({room:1},'');}catch(e){}
+  applyRoomCfg(); renderRoom(true); pingSegera();
+}
+function tutupRoom(dariBack){
+  if(!ROOM_BUKA)return;
+  ROOM_BUKA=false; document.getElementById('room').classList.remove('on'); document.body.style.overflow='';
+  if(REC)stopRekam(false);
+  renderTim(); jadwalPing();
+  if(!dariBack)try{history.back();}catch(e){}
+}
+window.addEventListener('popstate',function(){if(ROOM_BUKA)tutupRoom(true);});
+function giftHtml(m){
+  var p=String(m.isi||'').split(' '), e=p.shift(), nm=p.join(' '), u=m.extra||'semua';
+  return '<div class="gift"><div class="gi">'+esc(e)+'</div><div><b>'+esc(m.nama)+'</b> mengirim <b>'+esc(nm)+'</b> untuk <span class="mention">@'+esc(u)+'</span> 🎁</div></div>';
+}
+function isiRoom(m){
+  if(m.tipe==='stiker')return stikerHtml(m.isi);
+  if(m.tipe==='gift')return giftHtml(m);
+  if(m.tipe==='stikerFoto')return m.pending?'<div style="padding:20px">🖼️ Mengirim stiker...</div>':'<img class="stkf" src="'+thumb(m.isi,300)+'" onclick="lihatSatu(\'i\',\''+esc(m.isi)+'\')">';
+  if(m.tipe==='foto')return m.pending?'<div style="padding:28px 18px">📷 Mengirim foto...</div>':'<img src="'+thumb(m.isi,600)+'" onclick="lihatSatu(\'i\',\''+esc(m.isi)+'\')">';
+  if(m.tipe==='video')return m.pending?'🎬 Mengirim video...':'<span style="cursor:pointer;font-weight:700;color:#1D3A8A" onclick="lihatSatu(\'v\',\''+esc(m.isi)+'\')">🎬 Putar video</span>';
+  if(m.tipe==='suara')return m.pending?'🎤 Mengirim voice note...':'🎤 <b>Voice note</b><audio controls preload="none" src="https://drive.google.com/uc?export=download&id='+esc(m.isi)+'"></audio><div class="au-alt" onclick="lihatSatu(\'v\',\''+esc(m.isi)+'\')">Tidak bisa diputar? Buka di pemutar ›</div>';
+  return sorot(m.isi);
+}
+function renderRoom(scroll){
+  if(!ROOM_BUKA)return;
+  var el=document.getElementById('rmList'), dekat=el.scrollHeight-el.scrollTop-el.clientHeight<140, s=namaSaya();
+  var list=ROOM.concat(ROOM_PEND), h='', lastD='';
+  if(!list.length)h='<div class="dsep">Selamat datang di <b>SHAMADIA ROOM</b> – Pancen Oye! 🎉<br>Sapa semua tim dengan <b>@semua</b></div>';
+  list.forEach(function(m){
+    var w=String(m.waktu||''), d=w.split(' ')[0], jam=w.split(' ')[1]||'';
+    if(d&&d!==lastD){h+='<div class="dsep">'+esc(d)+'</div>';lastD=d;}
+    var me=m.dari===DEV||String(m.nama||'').toLowerCase()===s, tanpa=['stiker','stikerFoto','gift'].indexOf(m.tipe)>-1;
+    var cls='m'+(me?' me':'')+(tanpa?' stk':'')+(m.tipe==='foto'?' img':'')+(m.pending?' pending':''), t='<small>'+esc(jam)+(m.pending?' ⏳':'')+'</small>';
+    if(me)h+='<div class="'+cls+'">'+isiRoom(m)+t+'</div>';
+    else h+='<div class="rmr">'+avatar(m.dari,m.nama)+'<div class="'+cls+'"><div class="rn">'+esc(m.nama)+jabatan(m.dari,m.nama)+'</div>'+isiRoom(m)+t+'</div></div>';
+  });
+  el.innerHTML=h; if(scroll||dekat)el.scrollTop=el.scrollHeight;
+  var mx=ROOM.reduce(function(a,m){return Math.max(a,m.id);},0);
+  if(mx>ROOM_BACA){ROOM_BACA=mx;ls('sbi_room_baca',String(mx));renderTim();}
+  var t=timOrang(), on=t.filter(isOnline).length+1;
+  document.getElementById('rmStat').textContent='Pancen Oye · '+(t.length+1)+' anggota · '+on+' online';
+}
+async function kirimRoom(tipe,isi,file,extra){
+  if(!PROFIL)return;
+  var men=tipe==='teks'?mentionDari(isi).filter(function(n){return n.toLowerCase()!=='semua';}):(extra&&extra!=='semua'?[extra]:[]);
+  var semua=(tipe==='teks'&&/(^|\s)@semua(\b|$)/i.test(isi))||(tipe==='gift'&&extra==='semua');
+  var p={pending:true,id:0,nama:PROFIL.nama,dari:DEV,tipe:tipe,isi:isi,extra:extra||'',waktu:waktuNow()};
+  ROOM_PEND.push(p); renderRoom(true);
+  try{
+    var r=await kirim({action:'roomKirim',dari:DEV,tipe:tipe,isi:isi,file:file||null,extra:extra||'',mention:men,semua:semua});
+    if(r.ok)tambahRoom([r.msg]); else toast('Gagal: '+r.pesan);
+  }catch(e){toast('Pesan gagal terkirim, cek koneksi');}
+  ROOM_PEND.splice(ROOM_PEND.indexOf(p),1); renderRoom(true); renderTim();
+}
+function roomTeks(){var t=document.getElementById('rmTeks'),v=t.value.trim();if(!v)return;t.value='';document.getElementById('rmSug').classList.remove('on');kirimRoom('teks',v);}
+async function roomMedia(inp){
+  var f=inp.files[0]; inp.value=''; if(!f)return;
+  try{if(/^video/.test(f.type))kirimRoom('video','',await bacaVideo(f));else kirimRoom('foto','',await kompres(f));}catch(e){toast(String(e));}
+}
+function cekMentionRoom(inp){
+  var sug=document.getElementById('rmSug'), pos=inp.selectionStart||inp.value.length, m=inp.value.slice(0,pos).match(/@([^@]{0,20})$/);
+  if(!m||/\s{2}/.test(m[1])){sug.classList.remove('on');return;}
+  var q=m[1].toLowerCase().trim(), c=['semua'].concat(daftarNama().filter(function(n){return n.toLowerCase()!==namaSaya();})).filter(function(n){return !q||n.toLowerCase().indexOf(q)>-1;}).slice(0,8);
+  if(!c.length){sug.classList.remove('on');return;}
+  sug.innerHTML=c.map(function(n){return '<div data-n="'+esc(n)+'" onclick="pilihMentionRoom(this)">@'+esc(n)+(n==='semua'?' 📣':'')+'</div>';}).join('');
+  sug.classList.add('on');
+}
+function pilihMentionRoom(el){
+  var inp=document.getElementById('rmTeks'), n=el.getAttribute('data-n'), pos=inp.selectionStart||inp.value.length;
+  var a=inp.value.slice(0,pos).replace(/@([^@]{0,20})$/,'@'+n+' '), b=inp.value.slice(pos);
+  inp.value=a+b; inp.focus(); inp.setSelectionRange(a.length,a.length); document.getElementById('rmSug').classList.remove('on');
+}
+function toggleTray(){var t=document.getElementById('rmTray');if(t.classList.contains('on')){t.classList.remove('on');return;}GIFT_SEL=null;renderTray();t.classList.add('on');}
+function setTray(x){TRAY=x;GIFT_SEL=null;renderTray();}
+function renderTray(){
+  var h='<div class="tt">'+[['emoji','😊 Emoji'],['stiker','🖼️ Stiker'],['gift','🎁 Hadiah']].map(function(x){return '<div class="'+(TRAY===x[0]?'on':'')+'" onclick="setTray(\''+x[0]+'\')">'+x[1]+'</div>';}).join('')+'</div>';
+  if(TRAY==='emoji')h+='<div class="tg emo">'+EMOJI.map(function(e){return '<div onclick="sisipEmoji(\''+e+'\')">'+e+'</div>';}).join('')+'</div>';
+  else if(TRAY==='stiker'){
+    var cs=(DATA&&DATA.stiker)||[];
+    h+='<div class="tg"><div class="mk" onclick="bukaBuatStiker()">➕<br>Buat stiker</div>'+cs.map(function(s){return '<div onclick="kirimStikerFoto(\''+esc(s.id)+'\')"><img src="'+thumb(s.id,200)+'" loading="lazy" title="oleh '+esc(s.nama)+'"></div>';}).join('')+
+      STIKER.map(function(x,i){return '<div onclick="pilihStikerRoom('+i+')">'+stikerHtml(x)+'</div>';}).join('')+'</div>';
+  } else if(GIFT_SEL===null){
+    h+='<div class="tg">'+GIFT.map(function(g,i){return '<div class="gf" onclick="pilihGift('+i+')"><span>'+g[0]+'</span>'+g[1]+'</div>';}).join('')+'</div>';
+  } else {
+    var g=GIFT[GIFT_SEL], nm=daftarNama().filter(function(n){return n.toLowerCase()!==namaSaya();});
+    h+='<div style="padding:14px"><div style="font-size:44px;text-align:center">'+g[0]+'</div><div style="text-align:center;font-weight:800;margin-bottom:10px">Kirim '+g[1]+' untuk:</div>'+
+      '<select id="giftKe" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px"><option value="semua">📣 Semua tim</option>'+nm.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select>'+
+      '<button class="btn" onclick="kirimGift()">🎁 Kirim Hadiah</button><button class="btn gray" onclick="GIFT_SEL=null;renderTray()">Kembali</button></div>';
+  }
+  document.getElementById('rmTray').innerHTML=h;
+}
+function sisipEmoji(e){var t=document.getElementById('rmTeks'),p=t.selectionStart||t.value.length;t.value=t.value.slice(0,p)+e+t.value.slice(p);t.focus();t.setSelectionRange(p+e.length,p+e.length);}
+function pilihStikerRoom(i){document.getElementById('rmTray').classList.remove('on');kirimRoom('stiker',STIKER[i]);}
+function kirimStikerFoto(id){document.getElementById('rmTray').classList.remove('on');kirimRoom('stikerFoto',id);}
+function pilihGift(i){GIFT_SEL=i;renderTray();}
+function kirimGift(){var g=GIFT[GIFT_SEL],ke=document.getElementById('giftKe').value;document.getElementById('rmTray').classList.remove('on');GIFT_SEL=null;kirimRoom('gift',g[0]+' '+g[1],null,ke);}
+/* buat stiker */
+function bukaBuatStiker(){STK_IMG=null;document.getElementById('stkTeks').value='';document.getElementById('stkMsg').textContent='';document.getElementById('stkKirim').disabled=false;gambarStk();document.getElementById('mStk').classList.add('on');}
+function stkFoto(inp){var f=inp.files[0];if(!f)return;var i=new Image();i.onload=function(){STK_IMG=i;gambarStk();};i.src=URL.createObjectURL(f);}
+function gambarStk(){
+  var c=document.getElementById('stkCv'),x=c.getContext('2d'); x.clearRect(0,0,400,400);
+  x.fillStyle='#F1F5F9'; x.fillRect(0,0,400,400);
+  if(STK_IMG){var s=Math.min(STK_IMG.width,STK_IMG.height);x.drawImage(STK_IMG,(STK_IMG.width-s)/2,(STK_IMG.height-s)/2,s,s,0,0,400,400);}
+  else{x.fillStyle='#94A3B8';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('Pilih foto dulu',200,205);}
+  var t=document.getElementById('stkTeks').value.trim().toUpperCase();
+  if(t){x.font='900 '+(t.length>12?38:50)+'px Impact, "Arial Black", sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=10;x.strokeStyle='#000';x.strokeText(t,200,372);x.fillStyle='#fff';x.fillText(t,200,372);}
+}
+async function simpanStk(){
+  var msg=document.getElementById('stkMsg'),btn=document.getElementById('stkKirim');
+  if(!STK_IMG){msg.textContent='Pilih foto dulu.';return;}
+  btn.disabled=true; msg.textContent='Menyimpan stiker...';
+  try{
+    var data=document.getElementById('stkCv').toDataURL('image/jpeg',0.88).split(',')[1];
+    var r=await kirim({action:'stikerBuat',dari:DEV,file:{type:'image/jpeg',data:data}});
+    if(!r.ok){msg.textContent='Gagal: '+r.pesan;btn.disabled=false;return;}
+    DATA.stiker=[{id:r.id,nama:PROFIL.nama}].concat(DATA.stiker||[]);
+    tutup('mStk'); document.getElementById('rmTray').classList.remove('on'); kirimRoom('stikerFoto',r.id);
+  }catch(e){msg.textContent='Gagal: '+e;btn.disabled=false;}
+}
+/* voice note */
+var REC=null, REC_CH=[], REC_T0=0, REC_TM=null;
+async function mulaiRekam(){
+  if(REC)return;
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('HP / browser ini belum mendukung voice note');return;}
+  var st; try{st=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){toast('Izin mikrofon ditolak. Izinkan mikrofon untuk aplikasi ini.');return;}
+  var mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].filter(function(t){try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})[0]||'';
+  try{REC=mime?new MediaRecorder(st,{mimeType:mime}):new MediaRecorder(st);}catch(e){st.getTracks().forEach(function(t){t.stop();});toast('Voice note tidak didukung');return;}
+  REC_CH=[]; REC.ondataavailable=function(e){if(e.data&&e.data.size)REC_CH.push(e.data);}; REC.start(); REC_T0=Date.now();
+  document.getElementById('rmRec').style.display='flex';
+  REC_TM=setInterval(function(){var s=Math.floor((Date.now()-REC_T0)/1000);document.getElementById('rmRecT').textContent='⏺ Merekam '+Math.floor(s/60)+':'+('0'+s%60).slice(-2)+' (maks 2 menit)';if(s>=120)stopRekam(true);},250);
+}
+function stopRekam(kirimkah){
+  if(!REC)return; var r=REC; REC=null; clearInterval(REC_TM); document.getElementById('rmRec').style.display='none';
+  r.onstop=function(){
+    r.stream.getTracks().forEach(function(t){t.stop();});
+    if(!kirimkah)return;
+    var type=(r.mimeType||'audio/webm').split(';')[0], blob=new Blob(REC_CH,{type:type});
+    if(blob.size<1500){toast('Rekaman terlalu pendek');return;}
+    if(blob.size>MAX_VIDEO){toast('Rekaman terlalu besar');return;}
+    var fr=new FileReader(); fr.onload=function(){kirimRoom('suara','',{type:type,data:String(fr.result).split(',')[1]});}; fr.readAsDataURL(blob);
+  };
+  r.stop();
+}
+/* tampilan room - PM */
+var RS_FILE=null, RS_URL='';
+var SWATCH=['#ECE5DD','#E0F2FE','#DCFCE7','#FEF3C7','#FCE7F3','#EDE9FE','#FFE4E6','#CBD5E1','#1E293B','#0E1729'];
+function bukaRoomSet(){
+  if(!isPM())return; RS_FILE=null; RS_URL='';
+  document.getElementById('rsSw').innerHTML=SWATCH.map(function(c){return '<div style="background:'+c+'" onclick="document.getElementById(\'rsWarna\').value=\''+c+'\';prevRS()"></div>';}).join('');
+  document.getElementById('rsWarna').value=ROOM_CFG.warna||'#ECE5DD';
+  document.getElementById('rsOp').value=ROOM_CFG.opasitas!=null?ROOM_CFG.opasitas:0.15;
+  document.getElementById('rsHapus').checked=false; document.getElementById('rsFoto').value='';
+  document.getElementById('rsMsg').textContent=''; document.getElementById('rsKirim').disabled=false;
+  prevRS(); document.getElementById('mRS').classList.add('on');
+}
+function fileRS(inp){var f=inp.files[0];if(!f)return;kompres(f).then(function(x){RS_FILE=x;RS_URL='data:image/jpeg;base64,'+x.data;document.getElementById('rsHapus').checked=false;prevRS();});}
+function prevRS(){
+  var w=document.getElementById('rsWarna').value, o=document.getElementById('rsOp').value, hapus=document.getElementById('rsHapus').checked;
+  document.getElementById('rsOpV').textContent=Math.round(o*100)+'%';
+  document.getElementById('rsPrev').style.background=w;
+  var img=hapus?'':(RS_URL||(ROOM_CFG.foto?thumb(ROOM_CFG.foto,800):''));
+  var pi=document.getElementById('rsPrevImg'); pi.style.backgroundImage=img?'url('+img+')':''; pi.style.opacity=o;
+}
+async function simpanRS(){
+  var msg=document.getElementById('rsMsg'), btn=document.getElementById('rsKirim');
+  if(!ls('sbi_pmk')){msg.textContent='Buka ulang link PM di perangkat ini dulu, lalu coba lagi.';return;}
+  btn.disabled=true; msg.textContent='Menyimpan...';
+  try{
+    var r=await kirim({action:'roomSetting',pmKey:ls('sbi_pmk'),warna:document.getElementById('rsWarna').value,opasitas:Number(document.getElementById('rsOp').value),hapusFoto:document.getElementById('rsHapus').checked,file:RS_FILE});
+    if(!r.ok){msg.textContent=r.pesan;btn.disabled=false;return;}
+    ROOM_CFG=r.cfg||{}; ls('sbi_room_cfg',JSON.stringify(ROOM_CFG)); applyRoomCfg(); tutup('mRS'); toast('✅ Tampilan room disimpan untuk semua anggota');
+  }catch(e){msg.textContent='Gagal: '+e;btn.disabled=false;}
+}
 
 /* ---------- Mention @ ---------- */
 function sorot(t){
