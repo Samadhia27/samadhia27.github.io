@@ -106,6 +106,20 @@
   .prev{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:6px;display:none}
   .prevs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
   .prevs img{width:100%;height:80px;object-fit:cover;border-radius:6px}
+  .ps-card{background:linear-gradient(160deg,#0F172A,#1E293B 60%,#7F1D1D);color:#fff;border-radius:16px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+  .ps-card:after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(220,38,38,.35)}
+  .ps-top{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.6px;opacity:.85;position:relative;z-index:1}
+  .ps-top img{width:30px;height:30px;border-radius:50%}
+  .ps-me{display:flex;align-items:center;gap:14px;margin-top:14px;position:relative;z-index:1}
+  .ps-me img.ft{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 3px #DC2626;background:#334155}
+  .ps-nm{font-size:20px;font-weight:800;line-height:1.2}
+  .ps-jb{display:inline-block;margin-top:4px;background:#DC2626;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700}
+  .ps-inf{margin-top:14px;font-size:12px;line-height:1.7;opacity:.9;position:relative;z-index:1}
+  .ps-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;position:relative;z-index:1}
+  .ps-btns button{border:0;border-radius:10px;padding:10px 6px;font-size:13px;font-weight:700;color:#0F172A;background:#fff}
+  .ps-btns button.dl{background:#DC2626;color:#fff}
+  .ps-priv{font-size:11px;opacity:.7;margin-top:10px;position:relative;z-index:1}
+  #knPrev{width:100%;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:block;background:#eee;min-height:120px}
   .btn-lapor{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:13px;margin:2px 0 12px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(90deg,#DC2626,#F97316);box-shadow:0 4px 14px rgba(220,38,38,.25)}
   .lb-step{font-size:11px;font-weight:800;color:#F97316;letter-spacing:.5px;margin-top:14px}
   .lb-pri{display:flex;gap:6px}.lb-pri div{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -328,7 +342,7 @@
     <div class="tab on" data-tab="laporan" id="tabLap" onclick="pilihTab('laporan')">Laporan</div>
     <div class="tab" data-tab="pekerjaan" id="tabPek" onclick="pilihTab('pekerjaan')">Pekerjaan</div>
     <div class="tab" data-tab="tim" id="tabTim" onclick="pilihTab('tim')">💬 Chat</div>
-    <div class="tab" data-tab="catatan" onclick="pilihTab('catatan')">Catatan</div>
+    <div class="tab" data-tab="catatan" onclick="pilihTab('catatan')">👤 Profil</div>
   </div>
   <div id="isi"><div class="loading">Memuat data...</div></div>
 </main>
@@ -361,6 +375,17 @@
   <div class="msg" id="fmMsg"></div>
   <button class="btn" id="fmKirim" onclick="kirimMasalah()">Kirim Foto ke Tim</button>
   <button class="btn gray" onclick="tutup('mMasalah')">Batal</button>
+</div></div>
+
+<!-- Kartu nama -->
+<div class="modal" id="mKartu" onclick="if(event.target===this)tutup('mKartu')"><div class="sheet">
+  <h3>📇 Kartu Nama Saya</h3>
+  <div class="det" style="margin-bottom:8px">Kartu nama digital dari data profil Anda. Bisa diunduh (PNG) atau dibagikan.</div>
+  <img id="knPrev" alt="Kartu nama">
+  <div class="msg" id="knMsg"></div>
+  <button class="btn" id="knDl" style="background:#DC2626" onclick="unduhKartu()">⬇️ Download Kartu Nama</button>
+  <button class="btn" id="knShare" style="display:none" onclick="bagikanKartu()">📤 Bagikan</button>
+  <button class="btn gray" onclick="tutup('mKartu')">Tutup</button>
 </div></div>
 
 <!-- Tulis laporan baru -->
@@ -982,7 +1007,7 @@ function htmlPekerjaan(){
 }
 function htmlCatatan(){
   var p=DATA.pengumuman||[];
-  return (PROFIL?'<div class="card note"><h3>👤 Profil Saya</h3><div class="kh">'+(PROFIL.foto?'<img class="av" style="width:48px;height:48px" src="'+thumb(PROFIL.foto,200)+'" alt="">':'')+'<div><b>'+esc(PROFIL.nama)+'</b> <span class="jab">'+esc(PROFIL.jabatan||'')+'</span></div></div><button class="btn gray" style="margin-top:10px" onclick="bukaProfil()">✏️ Ubah Profil (nama, jabatan, foto)</button></div>':'')+'<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
+  return htmlProfilSaya()+'<div class="card note"><h3>🔔 Notifikasi</h3><p>'+(notifAktif()?'<span class="ok">✅ Notifikasi aktif di perangkat ini.</span>':'Tekan tombol <b>Aktifkan Notifikasi</b> di bagian atas aplikasi.')+'</p></div>'+
     '<div class="card note"><h3>📲 Pasang aplikasi</h3><p><b>Android (Chrome):</b> tombol <i>Install</i> atau menu ⋮ → <i>Instal aplikasi</i>.</p><p><b>iPhone (Safari):</b> Bagikan → <i>Add to Home Screen</i>.</p></div>'+
     '<div class="card note"><h3>💬 Komentar, reaksi & rating</h3><p>Ketuk sebuah pekerjaan untuk membuka detail. Semua orang bisa berkomentar dan memberi ❤️ 👍 👎. Pekerjaan berstatus <b>SELESAI</b> bisa diberi nilai ⭐ 1–5. Ketik <b>@nama</b> di komentar untuk menyebut SPV.</p></div>'+
     '<div class="card note"><h3>🎉 SHAMADIA ROOM</h3><p>Ruang diskusi seluruh tim (tab <b>💬 Chat</b>). Ketik <b>@nama</b> atau <b>@semua</b> untuk menyebut, kirim emoji, stiker (bisa buat sendiri), hadiah 🎁, foto, video, dan voice note 🎤. Foto grup, warna & gambar latar diatur oleh Project Manager.</p></div>'+
@@ -1092,10 +1117,84 @@ async function kirimProfil(){
     var foto=FOTO_PROFIL;
     var r=await kirim({action:'daftar',perangkat:DEV,nama:nama,jabatan:jab,kode:kode,pmKey:ls('sbi_pmk')||'',lama:LAMA,foto:foto,fotoLama:(!foto&&PROFIL)?PROFIL.foto:''});
     if(!r.ok){msg.textContent=r.pesan||'Gagal menyimpan';btn.disabled=false;return;}
-    PROFIL={nama:r.nama,jabatan:r.jabatan,foto:r.foto}; ls('sbi_profil',JSON.stringify(PROFIL)); ls('sbi_nama',r.nama); LAMA=false;
+    PROFIL={nama:r.nama,jabatan:r.jabatan,foto:r.foto}; ls('sbi_profil',JSON.stringify(PROFIL)); if(foto&&r.foto){try{ls('sbi_fotob64_'+r.foto,'data:image/jpeg;base64,'+foto.data);}catch(e){}} ls('sbi_nama',r.nama); LAMA=false;
     document.getElementById('gate').classList.remove('on'); document.body.style.overflow='';
     renderMe(); if(DATA)tampil(); muat(); pingSegera();
   }catch(e){msg.textContent='Gagal: '+e;btn.disabled=false;}
+}
+/* ---------- Profil Saya & kartu nama ---------- */
+function dataSaya(){var u=null;(DATA&&DATA.pengguna||[]).forEach(function(x){if(x.perangkat===DEV)u=x;});return u;}
+function sejakSaya(){
+  var u=dataSaya(), t=u&&String(u.waktu||'').split(' ')[0], lama=ls('sbi_sejak');
+  if(t&&(!lama||tglNum(t)<tglNum(lama))){ls('sbi_sejak',t);lama=t;}
+  return lama||t||tglHariIni();
+}
+function jmlLaporSaya(){if(!PROFIL||!DATA)return 0;var n=PROFIL.nama.toLowerCase();return (DATA.laporan||[]).filter(function(x){return String(x.pelapor||'').toLowerCase().indexOf(n)===0;}).length;}
+function htmlProfilSaya(){
+  if(!PROFIL)return '';
+  return '<div class="ps-card"><div class="ps-top"><img src="logo.png" alt=""><div><b>PT. SAMADHIA BANGUN INDONESIA</b><br>Construction Division</div></div>'+
+    '<div class="ps-me">'+(PROFIL.foto?'<img class="ft" src="'+thumb(PROFIL.foto,300)+'" alt="">':'<img class="ft" alt="">')+'<div><div class="ps-nm">'+esc(PROFIL.nama)+'</div><div class="ps-jb">'+esc(PROFIL.jabatan||'-')+'</div></div></div>'+
+    '<div class="ps-inf">📱 Pengguna aplikasi <b>SAMADHIA ZONE</b><br>📅 Terdaftar sejak '+esc(sejakSaya())+'<br>📝 Laporan diajukan: <b>'+jmlLaporSaya()+'</b>'+(isPM()?'<br>⭐ Mode Project Manager aktif':'')+'</div>'+
+    '<div class="ps-btns"><button onclick="bukaProfil()">✏️ Ubah Nama & Foto</button><button class="dl" onclick="bukaKartu()">📇 Kartu Nama</button></div>'+
+    '<div class="ps-priv">🔒 Profil ini hanya tampil di layar Anda.</div></div>';
+}
+function muatGambar(src){return new Promise(function(res){var i=new Image();i.onload=function(){res(i);};i.onerror=function(){res(null);};i.src=src;});}
+async function fotoSayaData(){
+  if(!PROFIL||!PROFIL.foto)return null;
+  var k='sbi_fotob64_'+PROFIL.foto, c=ls(k); if(c)return c;
+  try{var r=await kirim({action:'fotoSaya',perangkat:DEV});if(r.ok&&r.data){var u='data:'+(r.type||'image/jpeg')+';base64,'+r.data;try{ls(k,u);}catch(e){}return u;}}catch(e){}
+  return null;
+}
+function bulat(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.closePath();}
+function teksPas(x,t,maxW,size,weight){var s=size;do{x.font=weight+' '+s+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';s-=2;}while(x.measureText(t).width>maxW&&s>14);}
+async function gambarKartu(){
+  var W=1050,H=600,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  var logo=await muatGambar('logo.png'), fu=await fotoSayaData(), foto=fu?await muatGambar(fu):null;
+  // latar
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0F172A');g.addColorStop(1,'#1E293B');
+  x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.lineTo(400,0);x.lineTo(340,H);x.lineTo(0,H);x.closePath();x.fill();
+  x.fillStyle='#DC2626';x.beginPath();x.moveTo(400,0);x.lineTo(422,0);x.lineTo(362,H);x.lineTo(340,H);x.closePath();x.fill();
+  x.fillStyle='rgba(220,38,38,.18)';bulat(x,40,40,120);x.fill();
+  // foto
+  var cx=190,cy=250,r=118;
+  x.fillStyle='#DC2626';bulat(x,cx,cy,r+12);x.fill();x.fillStyle='#fff';bulat(x,cx,cy,r+5);x.fill();
+  x.save();bulat(x,cx,cy,r);x.clip();
+  if(foto){var sz=Math.min(foto.width,foto.height);x.drawImage(foto,(foto.width-sz)/2,(foto.height-sz)/2,sz,sz,cx-r,cy-r,r*2,r*2);}
+  else{x.fillStyle='#334155';x.fillRect(cx-r,cy-r,r*2,r*2);x.fillStyle='#fff';x.font='bold 110px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(String(PROFIL.nama||'?').charAt(0).toUpperCase(),cx,cy+6);}
+  x.restore();
+  x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';x.font='800 26px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillText('SAMADHIA ZONE',cx,445);
+  x.font='16px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillStyle='#CBD5E1';x.fillText('Pengguna terdaftar',cx,472);x.fillText('sejak '+sejakSaya(),cx,496);
+  // kanan
+  if(logo)x.drawImage(logo,W-150,28,118,118);
+  x.textAlign='left';var L=450,mw=W-L-50;
+  x.fillStyle='#0F172A';teksPas(x,PROFIL.nama||'-',mw-120,54,'800');x.fillText(PROFIL.nama||'-',L,215);
+  x.fillStyle='#DC2626';teksPas(x,PROFIL.jabatan||'-',mw,30,'700');x.fillText(PROFIL.jabatan||'-',L,262);
+  x.fillStyle='#DC2626';x.fillRect(L,290,90,5);x.fillStyle='#E2E8F0';x.fillRect(L+90,291,mw-90,3);
+  x.fillStyle='#0F172A';x.font='800 24px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillText('PT. SAMADHIA BANGUN INDONESIA',L,345);
+  x.fillStyle='#475569';x.font='600 19px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillText('Construction Division',L,375);
+  x.font='17px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillStyle='#64748B';
+  x.fillText('Jl. Batas II No. 11B, RT 001/RW 003, Jagakarsa',L,420);x.fillText('Jakarta Selatan, DKI Jakarta 12520',L,445);
+  x.fillStyle='#F1F5F9';x.fillRect(L,500,mw,56);x.fillStyle='#DC2626';x.fillRect(L,500,6,56);
+  x.fillStyle='#0F172A';x.font='700 17px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillText('📱 SAMADHIA ZONE',L+20,526);
+  x.fillStyle='#64748B';x.font='15px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillText('Aplikasi tim · samadhia27.github.io',L+20,547);
+  return c;
+}
+var KARTU_URL=null;
+async function bukaKartu(){
+  if(!PROFIL)return;
+  var im=document.getElementById('knPrev');im.removeAttribute('src');
+  document.getElementById('knMsg').textContent='Membuat kartu nama...';document.getElementById('knDl').disabled=true;
+  document.getElementById('mKartu').classList.add('on');
+  try{var c=await gambarKartu();KARTU_URL=c.toDataURL('image/png');im.src=KARTU_URL;document.getElementById('knMsg').textContent='';document.getElementById('knDl').disabled=false;
+    document.getElementById('knShare').style.display=(navigator.canShare&&navigator.share)?'':'none';}
+  catch(e){document.getElementById('knMsg').textContent='Gagal membuat kartu: '+e;}
+}
+function namaFileKartu(){return 'Kartu Nama - '+String(PROFIL.nama||'saya').replace(/[^\w\s-]/g,'').trim()+'.png';}
+function unduhKartu(){if(!KARTU_URL)return;var a=document.createElement('a');a.href=KARTU_URL;a.download=namaFileKartu();document.body.appendChild(a);a.click();a.remove();toast('⬇️ Kartu nama diunduh');}
+async function bagikanKartu(){
+  try{var b=await (await fetch(KARTU_URL)).blob();var f=new File([b],namaFileKartu(),{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Kartu Nama '+PROFIL.nama});else unduhKartu();}catch(e){}
 }
 function renderMe(){var m=document.getElementById('meAv');if(!m)return;if(PROFIL&&PROFIL.foto){m.src=thumb(PROFIL.foto,200);m.style.display='';}else m.style.display='none';}
 
