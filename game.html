@@ -315,7 +315,7 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-
 R.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1.5:1.75));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-const cam=new THREE.PerspectiveCamera(60,1,0.1,900);
+const cam=new THREE.PerspectiveCamera(60,1,0.05,900);
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
@@ -371,7 +371,7 @@ const D={
  baju:[['kaos','Kaos Pendek'],['panjang','Kaos Panjang'],['tentara','Baju Tentara'],['perang','Rompi Perang'],['sobek','Bolong Kusam'],['hujan','Jas Hujan'],['zirah','Baju Zirah'],['hero','Superhero'],['robot','Baju Robot'],['singlet','Singlet'],['jersey','Jersey Bola'],['dapur','Seragam Dapur']],
  aks:[['none','Tanpa'],['aqua','Kalung Botol Aqua'],['emas','Kalung Emas'],['peluru','Sabuk Peluru'],['ransel','Ransel'],['sayap','Sayap'],['syal','Syal'],['jam','Jam Tangan Emas']],
  sepatu:[['sneakers','Sneakers'],['jepit','Sandal Jepit'],['bakiak','Bakiak'],['boots','Sepatu Boots'],['roda','Sepatu Roda'],['skate','Skateboard']],
- primer:PRIMER,
+ primer:[['senapan','Senapan Serbu'],['smg','SMG'],['shotgun','Shotgun'],['sniper','Sniper']],
  senjata:[['spatula','Spatula'],['saringan','Saringan Mie Ayam'],['panci','Panci'],['wajan','Wajan Besar'],['gayung','Gayung'],['besi','Besi Beton'],['golf','Stik Golf'],['bat','Stik Baseball'],['sumpit','Sumpit Mie Ayam'],['sendok','Sendok Makan'],['semen','Sendok Semen'],['linggis','Linggis']]
 };
 const WARNA=['#ef4444','#f97316','#facc15','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#f8fafc','#111827','#78350f','#64748b'];
@@ -1029,11 +1029,11 @@ const VM=new THREE.Group();cam.add(VM);const VMK={z:0};const AIM={on:false};
 function buildVM(){while(VM.children.length)VM.remove(VM.children[0]);if(!ME)return;
   const sl=M(CH.baju==='tentara'||CH.baju==='perang'?'#4b5a2a':(CH.bajuC||'#334155')),sk=M(CH.skin||'#c68642',{r:.6});
   const g=ME.useGun&&ME.gun?ME.gun.t:null;
-  const w=wMesh(g||ME.melee);w.rotation.x=Math.PI/2;w.scale.setScalar(g?1.25:1.1);w.position.set(.2,-.2,-.38);if(!g){w.rotation.x=Math.PI/2.6;w.rotation.z=.3;}VM.add(w);
-  const ar=cap(.055,.36,sl);ar.rotation.x=Math.PI/2.3;ar.position.set(.24,-.3,-.18);VM.add(ar);const hr=sph(.055,sk);hr.position.set(.2,-.22,-.36);VM.add(hr);
-  if(g&&g!=='pistol'){const al=cap(.05,.4,sl);al.rotation.set(Math.PI/2.2,0,-.5);al.position.set(.02,-.28,-.42);VM.add(al);const hl=sph(.05,sk);hl.position.set(.17,-.22,-.62);VM.add(hl);}
+  const w=wMesh(g||ME.melee);w.rotation.x=Math.PI/2;w.scale.setScalar(g?.62:.6);w.position.set(.15,-.15,-.42);if(!g){w.rotation.x=Math.PI/2.6;w.rotation.z=.3;w.position.set(.2,-.2,-.45);}VM.add(w);
+  const ar=cap(.03,.26,sl);ar.rotation.set(Math.PI/2.6,0,.25);ar.position.set(.24,-.31,-.32);VM.add(ar);const hr=sph(.026,sk);hr.position.set(.16,-.19,-.44);hr.scale.set(1,1,1.4);VM.add(hr);
+  if(g&&g!=='pistol'){const al=cap(.032,.34,sl);al.rotation.set(Math.PI/2.2,0,-.55);al.position.set(.04,-.24,-.48);VM.add(al);const hl=sph(.025,sk);hl.position.set(.15,-.175,-.6);hl.scale.set(1,1,1.4);VM.add(hl);}
   const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.fire,color:'#ffd27a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-  const ln={pistol:.22,smg:.38,shotgun:.6,senapan:.7,sniper:.95}[g]||0;fl.position.set(.2,-.2,-.38-ln*1.25-.18);fl.scale.set(.35,.35,1);fl.visible=false;VM.add(fl);VM.userData.flash=fl;
+  const ln={pistol:.22,smg:.38,shotgun:.6,senapan:.7,sniper:.95}[g]||0;fl.position.set(.15,-.15,-.42-ln*.62-.1);fl.scale.set(.2,.2,1);fl.visible=false;VM.add(fl);VM.userData.flash=fl;
   VM.traverse(o=>{if(o.isMesh){o.castShadow=false;o.renderOrder=5;}});}
 let flT=null;function flash(){const f=VM.userData.flash;if(!f)return;f.visible=true;f.material.rotation=Math.random()*6;clearTimeout(flT);flT=setTimeout(()=>f.visible=false,45);}
 /* ================= ONLINE (MQTT) ================= */
